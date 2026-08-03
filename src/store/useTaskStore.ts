@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 export type TaskPriority = 'low' | 'medium' | 'high';
+export type SortOption = 'newest' | 'priority-desc' | 'priority-asc';
 
 export interface Task {
   id: string;
@@ -14,14 +15,25 @@ export interface Task {
 
 interface TaskState {
   tasks: Task[];
+  categories: string[];
   filter: 'all' | 'active' | 'completed';
   categoryFilter: string | null;
+  sortBy: SortOption;
   addTask: (title: string, priority?: TaskPriority, category?: string) => void;
   toggleTask: (id: string) => void;
   deleteTask: (id: string) => void;
+  addCategory: (name: string) => void;
+  deleteCategory: (name: string) => void;
   setFilter: (filter: 'all' | 'active' | 'completed') => void;
   setCategoryFilter: (category: string | null) => void;
+  setSortBy: (sortBy: SortOption) => void;
 }
+
+const priorityWeight: Record<TaskPriority, number> = {
+  high: 3,
+  medium: 2,
+  low: 1,
+};
 
 export const useTaskStore = create<TaskState>()(
   persist(
@@ -52,22 +64,32 @@ export const useTaskStore = create<TaskState>()(
           createdAt: Date.now() - 3600000,
         },
       ],
+      categories: ['Core', 'Tasks', 'UI', 'General'],
       filter: 'all',
       categoryFilter: null,
+      sortBy: 'priority-desc',
       addTask: (title: string, priority: TaskPriority = 'medium', category: string = 'General') =>
-        set((state) => ({
-          tasks: [
-            {
-              id: crypto.randomUUID(),
-              title,
-              completed: false,
-              priority,
-              category: category.trim() || 'General',
-              createdAt: Date.now(),
-            },
-            ...state.tasks,
-          ],
-        })),
+        set((state) => {
+          const cleanCategory = category.trim() || 'General';
+          const newCategories = state.categories.includes(cleanCategory)
+            ? state.categories
+            : [...state.categories, cleanCategory];
+
+          return {
+            categories: newCategories,
+            tasks: [
+              {
+                id: crypto.randomUUID(),
+                title,
+                completed: false,
+                priority,
+                category: cleanCategory,
+                createdAt: Date.now(),
+              },
+              ...state.tasks,
+            ],
+          };
+        }),
       toggleTask: (id: string) =>
         set((state) => ({
           tasks: state.tasks.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t)),
@@ -76,8 +98,20 @@ export const useTaskStore = create<TaskState>()(
         set((state) => ({
           tasks: state.tasks.filter((t) => t.id !== id),
         })),
+      addCategory: (name: string) =>
+        set((state) => {
+          const cleanName = name.trim();
+          if (!cleanName || state.categories.includes(cleanName)) return state;
+          return { categories: [...state.categories, cleanName] };
+        }),
+      deleteCategory: (name: string) =>
+        set((state) => ({
+          categories: state.categories.filter((c) => c !== name),
+          categoryFilter: state.categoryFilter === name ? null : state.categoryFilter,
+        })),
       setFilter: (filter) => set({ filter }),
       setCategoryFilter: (categoryFilter) => set({ categoryFilter }),
+      setSortBy: (sortBy) => set({ sortBy }),
     }),
     {
       name: 'focusos-tasks-storage',

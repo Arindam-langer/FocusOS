@@ -32,3 +32,11 @@
 
 ---
 
+## 08-03: Task Priority Sorting, Category Management, and Custom Select Component
+
+**How:** Implemented category creation and deletion, multi-line category layout with count badges, priority sorting (High to Low, Low to High, Newest), and built a reusable CustomSelect UI component to replace native browser selects with a greyish dark minimal style.
+
+**Remarks:** Complete Task Manager UI enhancements with custom dropdown controls and scalable category management.
+
+---
+

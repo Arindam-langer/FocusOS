@@ -23,6 +23,18 @@ When working or studying, context switching kills focus. Jumping between Spotify
 
 ---
 
+## Project Rough Ideas & Planning
+
+For detailed project architecture, design choices, feature dumps, and activity logs:
+
+* [AL-Project-Struct-Idea.md](./Project%20rough%20ideas/AL-Project-Struct-Idea.md)
+* [AL-Decisions.md](./Project%20rough%20ideas/AL-Decisions.md)
+* [AL-Idea-dump.md](./Project%20rough%20ideas/AL-Idea-dump.md)
+* [AL-logger.md](./Project%20rough%20ideas/AL-logger.md)
+
+
+---
+
 ## Tech Stack & Architecture
 
 * **Framework**: [Next.js](https://nextjs.org/) (App Router, React 19, TypeScript)
@@ -50,31 +62,3 @@ bun dev
 Open [http://localhost:3000](http://localhost:3000) with your browser to launch FocusOS.
 
 ---
-
-## Development Roadmap
-
-### Phase 0: Architecture & Mockups (Completed)
-- [x] Defined local-first architecture (Zustand + `localStorage`)
-- [x] Finalized dark minimal UI aesthetic
-- [x] Initialized Next.js project with Bun, TypeScript, and Tailwind CSS
-
-### Phase 1: Foundation & Core Layout (In Progress)
-- [ ] Install component libraries (`shadcn/ui`, `lucide-react`)
-- [ ] Build global layout frame (Left Sidebar, Main Dashboard, Right Utility Panel)
-- [ ] Implement dark mode design system & tokens
-- [ ] Basic task manager & local persistence
-
-### Phase 2: Workspace & Boards
-- [ ] Integrate Excalidraw canvas wrapper
-- [ ] Board auto-saving to local storage
-- [ ] Sticky notes, drawing tools, and object management
-
-### Phase 3: Productivity & Audio
-- [ ] Pomodoro session logging & focus analytics
-- [ ] Spotify player integration & ambient sound mixer
-- [ ] Markdown notes page
-
-### Phase 4: Polish & Offline Support
-- [ ] Command palette (`Ctrl+K`)
-- [ ] Import / Export board data
-- [ ] Advanced personalization & themes

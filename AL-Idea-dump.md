@@ -325,3 +325,16 @@ it is going to be heavy AF, i would need to deal with hanging up
 # Random Ideas
 
 Dump ideas here whenever I think of something.
+## 1. monkey type functionality
+like i wanna add monkey type embed link type shit.
+later add this in idea-dump.md
+```md
+1. Build the word generator (produces random text to type)
+2. Build the input tracker (compares typed chars vs expected chars)
+3. Build the state machine (idle → running → finished, timer starts on first keystroke)
+4. Build the stats calculator (WPM, accuracy, consistency from keystroke data)
+5. Write a test script (feed fake keystrokes, verify stats are correct)
+6. Add callback/event output (engine reports state, doesn't render anything)
+7. Build an adapter (React hook or vanilla JS binder to connect engine to your app)
+8. Wire it into your actual app UI (render chars, styles, input capture)
+```

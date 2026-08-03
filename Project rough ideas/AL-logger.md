@@ -16,3 +16,11 @@
 
 ---
 
+## 08-03: Zustand Core Store and Route Scaffolding
+
+**How:** Implemented useCoreStore (Zustand) with local storage persistence and created placeholder routes for boards, tasks, timer, music, and notes.
+
+**Remarks:** All core navigation items now map to valid routes.
+
+---
+

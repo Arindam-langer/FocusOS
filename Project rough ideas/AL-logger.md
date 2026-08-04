@@ -52,7 +52,7 @@
 
 **How:** Implemented NextAuth Spotify OAuth authentication, token refresh handling, Spotify Web Playback SDK streaming, Zustand Spotify store, custom Spotify player controls, and playlist streaming in Music view.
 
-**Remarks:** Complete Spotify Premium audio streaming integration operational with error handling and custom playback controls.
+**Remarks:** Complete Spotify Premium audio streaming integration operational with error handling and custom playback controls. the biggest bitch i have dealt with i mean who the fuck does this shit and it not seamless at all, i hope premium users like it i think.
 
 
 

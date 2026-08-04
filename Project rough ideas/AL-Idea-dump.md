@@ -340,9 +340,15 @@ later add this in idea-dump.md
 ```
 
 ## 2. ambient sounds
-add ambient sounds downloaded that run in a loop and 
-1 hour of silence occasionally broken up by youtube links
-2 Hours of German WW2 Officer to help you Study/Work/Focus 
+- add ambient sounds downloaded that run in a loop and 
+- 1 hour of silence occasionally broken up by youtube links
+- 2 Hours of German WW2 Officer to help you Study/Work/Focus 
 suggestions
-this is a feature called intensive focus work or something similar for 2 hour german content and 
-1 hour silence content focus mode lets call it anxiety work mode video runs side by side with the timer in this 
+- this is a feature called intensive focus work or something similar for 2 hour german content and 
+- 1 hour silence content focus mode lets call it anxiety work mode video runs side by side with the timer in this 
+- Pomodoro timer with 25/5 work-break cycles
+- 6 noise colors: white, pink, brown, green, blue, violet
+- Mix multiple noises at independent volumes
+- Real-time audio via Web Audio API — no looped files
+- Works on any device, no downloads
+- No signup, no ads, no limits

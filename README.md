@@ -62,3 +62,7 @@ bun dev
 Open [http://localhost:3000](http://localhost:3000) with your browser to launch FocusOS.
 
 ---
+
+# TODO:
+- [ ] add illit grwm chime when timer ends.
+- [ ] work on music module and complete it 

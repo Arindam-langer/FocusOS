@@ -18,6 +18,8 @@ export const metadata: Metadata = {
   description: "A sleek, minimal focus dashboard.",
 };
 
+import { AuthProvider } from "@/components/Core/AuthProvider";
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -29,7 +31,9 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="h-full overflow-hidden bg-[#050507]">
-        <AppLayout>{children}</AppLayout>
+        <AuthProvider>
+          <AppLayout>{children}</AppLayout>
+        </AuthProvider>
       </body>
     </html>
   );

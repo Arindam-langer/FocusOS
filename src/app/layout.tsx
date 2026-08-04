@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { Sidebar } from "@/components/Core/Sidebar";
-import { RightPanel } from "@/components/Core/RightPanel";
+import { AppLayout } from "@/components/Core/AppLayout";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -29,12 +28,8 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="h-full flex overflow-hidden">
-        <Sidebar />
-        <main className="flex-1 flex flex-col h-full overflow-y-auto">
-          {children}
-        </main>
-        <RightPanel />
+      <body className="h-full overflow-hidden bg-[#050507]">
+        <AppLayout>{children}</AppLayout>
       </body>
     </html>
   );

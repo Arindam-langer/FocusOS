@@ -338,3 +338,11 @@ later add this in idea-dump.md
 7. Build an adapter (React hook or vanilla JS binder to connect engine to your app)
 8. Wire it into your actual app UI (render chars, styles, input capture)
 ```
+
+## 2. ambient sounds
+add ambient sounds downloaded that run in a loop and 
+1 hour of silence occasionally broken up by youtube links
+2 Hours of German WW2 Officer to help you Study/Work/Focus 
+suggestions
+this is a feature called intensive focus work or something similar for 2 hour german content and 
+1 hour silence content focus mode lets call it anxiety work mode video runs side by side with the timer in this 

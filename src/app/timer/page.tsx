@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Play, Pause, RotateCcw, Flame, Settings2 } from 'lucide-react';
 import { TimerMode, useTimerStore } from '@/store/useTimerStore';
+import { useCoreStore } from '@/store/useCoreStore';
 
 function formatTime(seconds: number): string {
   const mins = Math.floor(seconds / 60);
@@ -26,6 +27,8 @@ export default function TimerPage() {
     setMode,
     setDurations,
   } = useTimerStore();
+
+  const { isZenMode } = useCoreStore();
 
   const [showSettings, setShowSettings] = useState(false);
   const [workInput, setWorkInput] = useState(Math.floor(workDuration / 60));
@@ -58,6 +61,57 @@ export default function TimerPage() {
       : longBreakDuration;
 
   const progressPercent = Math.min(100, Math.max(0, ((currentTotal - timeLeft) / currentTotal) * 100));
+
+  if (isZenMode) {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center p-8 bg-[#050507] h-full w-full select-none">
+        <div className="text-center space-y-8 max-w-xl w-full">
+          <span className="text-xs font-mono uppercase tracking-widest text-zinc-500">
+            {mode === 'work' ? 'Focus Work' : mode === 'shortBreak' ? 'Short Break' : 'Long Break'}
+          </span>
+
+          <div className="text-8xl md:text-9xl font-extralight tracking-tighter text-zinc-100 font-mono tabular-nums">
+            {formatTime(timeLeft)}
+          </div>
+
+          <div className="w-full h-1.5 bg-zinc-800/80 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-emerald-500 transition-all duration-300 rounded-full"
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
+
+          <div className="flex items-center justify-center space-x-4 pt-4">
+            {!isRunning ? (
+              <button
+                onClick={startTimer}
+                className="flex items-center space-x-2 bg-zinc-100 text-zinc-900 px-8 py-3 rounded-xl text-sm font-semibold hover:bg-white transition-colors cursor-pointer shadow-xl"
+              >
+                <Play className="w-4 h-4 fill-zinc-900" />
+                <span>Start</span>
+              </button>
+            ) : (
+              <button
+                onClick={pauseTimer}
+                className="flex items-center space-x-2 bg-amber-500/20 text-amber-300 border border-amber-500/30 px-8 py-3 rounded-xl text-sm font-semibold hover:bg-amber-500/30 transition-colors cursor-pointer"
+              >
+                <Pause className="w-4 h-4 fill-amber-300" />
+                <span>Pause</span>
+              </button>
+            )}
+
+            <button
+              onClick={resetTimer}
+              className="p-3 bg-zinc-900 text-zinc-400 hover:text-zinc-100 border border-zinc-800 rounded-xl hover:bg-zinc-800 transition-colors cursor-pointer"
+              title="Reset Timer"
+            >
+              <RotateCcw className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex-1 p-8">

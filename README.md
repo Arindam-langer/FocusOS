@@ -63,6 +63,18 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to launch 
 
 ---
 
-# TODO:
-- [ ] add illit grwm chime when timer ends.
-- [ ] work on music module and complete it 
+## Feature Status and Roadmap
+
+### Completed Modules
+- [x] Core Layout and Workspace Scaffolding (Sidebar navigation, collapsible utility panel, dark minimal aesthetic)
+- [x] Task Manager Module (Priority sorting, custom categories, category badges, custom select controls)
+- [x] Pomodoro Timer Utility (Live side panel widget, customizable work/break intervals, Zen fullscreen focus mode)
+- [x] Spotify Music Integration (NextAuth OAuth authentication, Web Playback SDK streaming, playlist track selection, player controls)
+
+### Upcoming Tasks (TODO)
+- [ ] Add illit grwm chime sound notification when pomodoro timer ends
+- [ ] Ambient Sound Generator and Noise Mixer (White, pink, brown, green noise via Web Audio API)
+- [ ] Intensive Focus Mode (Video/Audio side-by-side timer integration)
+- [ ] Notes Module Implementation (Markdown notes editor)
+- [ ] Boards Module Implementation (Excalidraw canvas integration)
+- [ ] MonkeyType Focus Typing Speed Widget Integration

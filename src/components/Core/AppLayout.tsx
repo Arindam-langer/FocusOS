@@ -3,6 +3,7 @@
 import React, { useEffect } from 'react';
 import { Sidebar } from '@/components/Core/Sidebar';
 import { RightPanel } from '@/components/Core/RightPanel';
+import { TimerController } from '@/components/Core/TimerController';
 import { useCoreStore } from '@/store/useCoreStore';
 import { Maximize2, Minimize2 } from 'lucide-react';
 
@@ -44,6 +45,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="h-full w-full flex overflow-hidden bg-[#050507] relative">
+      <TimerController />
       {!isZenMode && <Sidebar />}
 
       <main className="flex-1 flex flex-col h-full overflow-y-auto relative">

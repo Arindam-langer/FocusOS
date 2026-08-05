@@ -1,21 +1,19 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { Play, Pause, RotateCcw, Flame, Settings2 } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { Play, Pause, RotateCcw, Flame, BellOff, Volume2, VolumeX } from 'lucide-react';
 import { TimerMode, useTimerStore } from '@/store/useTimerStore';
 import { useCoreStore } from '@/store/useCoreStore';
-
-function formatTime(seconds: number): string {
-  const mins = Math.floor(seconds / 60);
-  const secs = seconds % 60;
-  return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-}
+import { unlockAudio } from '@/utils/sound';
+import { formatTime, parseTimeInput } from '@/utils/timer';
 
 export default function TimerPage() {
   const {
     mode,
     timeLeft,
     isRunning,
+    isAlarmActive,
+    soundEnabled,
     completedSessions,
     workDuration,
     shortBreakDuration,
@@ -23,35 +21,18 @@ export default function TimerPage() {
     startTimer,
     pauseTimer,
     resetTimer,
-    tick,
+    stopAlarm,
+    toggleSound,
     setMode,
-    setDurations,
+    setQuickPreset,
+    setCustomTime,
   } = useTimerStore();
 
   const { isZenMode } = useCoreStore();
 
-  const [showSettings, setShowSettings] = useState(false);
-  const [workInput, setWorkInput] = useState(Math.floor(workDuration / 60));
-  const [shortInput, setShortInput] = useState(Math.floor(shortBreakDuration / 60));
-  const [longInput, setLongInput] = useState(Math.floor(longBreakDuration / 60));
-
-  useEffect(() => {
-    let interval: NodeJS.Timeout | null = null;
-    if (isRunning) {
-      interval = setInterval(() => {
-        tick();
-      }, 1000);
-    }
-    return () => {
-      if (interval) clearInterval(interval);
-    };
-  }, [isRunning, tick]);
-
-  const handleSaveSettings = (e: React.FormEvent) => {
-    e.preventDefault();
-    setDurations(workInput || 25, shortInput || 5, longInput || 15);
-    setShowSettings(false);
-  };
+  const [isEditing, setIsEditing] = useState(false);
+  const [editValue, setEditValue] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const currentTotal =
     mode === 'work'
@@ -62,6 +43,41 @@ export default function TimerPage() {
 
   const progressPercent = Math.min(100, Math.max(0, ((currentTotal - timeLeft) / currentTotal) * 100));
 
+  useEffect(() => {
+    if (isEditing && inputRef.current) {
+      inputRef.current.focus();
+      inputRef.current.select();
+    }
+  }, [isEditing]);
+
+  const handleStartEditing = () => {
+    if (isRunning || isAlarmActive) return;
+    unlockAudio();
+    setEditValue(formatTime(timeLeft));
+    setIsEditing(true);
+  };
+
+  const handleSaveEdit = () => {
+    setIsEditing(false);
+    if (!editValue.trim()) return;
+    const seconds = parseTimeInput(editValue);
+    setCustomTime(seconds);
+  };
+
+  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleSaveEdit();
+    } else if (e.key === 'Escape') {
+      setIsEditing(false);
+    }
+  };
+
+  const handleStartClick = () => {
+    unlockAudio();
+    startTimer();
+  };
+
   if (isZenMode) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center p-8 bg-[#050507] h-full w-full select-none">
@@ -70,124 +86,112 @@ export default function TimerPage() {
             {mode === 'work' ? 'Focus Work' : mode === 'shortBreak' ? 'Short Break' : 'Long Break'}
           </span>
 
-          <div className="text-8xl md:text-9xl font-extralight tracking-tighter text-zinc-100 font-mono tabular-nums">
-            {formatTime(timeLeft)}
-          </div>
+          {isEditing ? (
+            <input
+              ref={inputRef}
+              type="text"
+              value={editValue}
+              onChange={(e) => setEditValue(e.target.value)}
+              onBlur={handleSaveEdit}
+              onKeyDown={handleInputKeyDown}
+              className="text-8xl md:text-9xl font-extralight tracking-tighter text-emerald-400 font-mono tabular-nums bg-transparent border-b-2 border-emerald-500 text-center w-full focus:outline-none"
+            />
+          ) : (
+            <button
+              onClick={handleStartEditing}
+              className="text-8xl md:text-9xl font-extralight tracking-tighter text-zinc-100 font-mono tabular-nums block mx-auto hover:text-emerald-400 transition-colors cursor-pointer"
+              title="Click digits to set time"
+            >
+              {formatTime(timeLeft)}
+            </button>
+          )}
 
           <div className="w-full h-1.5 bg-zinc-800/80 rounded-full overflow-hidden">
             <div
-              className="h-full bg-emerald-500 transition-all duration-300 rounded-full"
+              className={`h-full transition-all duration-300 rounded-full ${
+                isAlarmActive ? 'bg-red-500' : 'bg-emerald-500'
+              }`}
               style={{ width: `${progressPercent}%` }}
             />
           </div>
 
-          <div className="flex items-center justify-center space-x-4 pt-4">
-            {!isRunning ? (
+          {isAlarmActive ? (
+            <div className="flex items-center justify-center space-x-4 pt-4">
               <button
-                onClick={startTimer}
-                className="flex items-center space-x-2 bg-zinc-100 text-zinc-900 px-8 py-3 rounded-xl text-sm font-semibold hover:bg-white transition-colors cursor-pointer shadow-xl"
+                onClick={stopAlarm}
+                className="flex items-center space-x-2 bg-red-600 hover:bg-red-500 text-white px-8 py-3 rounded-xl text-sm font-semibold transition-colors cursor-pointer shadow-xl animate-bounce"
               >
-                <Play className="w-4 h-4 fill-zinc-900" />
-                <span>Start</span>
+                <BellOff className="w-4 h-4" />
+                <span>Stop Alarm</span>
               </button>
-            ) : (
-              <button
-                onClick={pauseTimer}
-                className="flex items-center space-x-2 bg-amber-500/20 text-amber-300 border border-amber-500/30 px-8 py-3 rounded-xl text-sm font-semibold hover:bg-amber-500/30 transition-colors cursor-pointer"
-              >
-                <Pause className="w-4 h-4 fill-amber-300" />
-                <span>Pause</span>
-              </button>
-            )}
+            </div>
+          ) : (
+            <div className="flex items-center justify-center space-x-4 pt-4">
+              {!isRunning ? (
+                <button
+                  onClick={handleStartClick}
+                  className="flex items-center space-x-2 bg-zinc-100 text-zinc-900 px-8 py-3 rounded-xl text-sm font-semibold hover:bg-white transition-colors cursor-pointer shadow-xl"
+                >
+                  <Play className="w-4 h-4 fill-zinc-900" />
+                  <span>Start</span>
+                </button>
+              ) : (
+                <button
+                  onClick={pauseTimer}
+                  className="flex items-center space-x-2 bg-amber-500/20 text-amber-300 border border-amber-500/30 px-8 py-3 rounded-xl text-sm font-semibold hover:bg-amber-500/30 transition-colors cursor-pointer"
+                >
+                  <Pause className="w-4 h-4 fill-amber-300" />
+                  <span>Pause</span>
+                </button>
+              )}
 
-            <button
-              onClick={resetTimer}
-              className="p-3 bg-zinc-900 text-zinc-400 hover:text-zinc-100 border border-zinc-800 rounded-xl hover:bg-zinc-800 transition-colors cursor-pointer"
-              title="Reset Timer"
-            >
-              <RotateCcw className="w-5 h-5" />
-            </button>
-          </div>
+              <button
+                onClick={resetTimer}
+                className="p-3 bg-zinc-900 text-zinc-400 hover:text-zinc-100 border border-zinc-800 rounded-xl hover:bg-zinc-800 transition-colors cursor-pointer"
+                title="Reset Timer"
+              >
+                <RotateCcw className="w-5 h-5" />
+              </button>
+            </div>
+          )}
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex-1 p-8">
+    <div className="flex-1 p-8 select-none">
       <div className="max-w-3xl mx-auto space-y-8">
         <header className="flex items-center justify-between">
           <div>
             <span className="text-xs font-mono uppercase tracking-widest text-zinc-500">Focus Mode</span>
             <h1 className="text-3xl font-bold tracking-tight text-zinc-100 mt-1">Pomodoro Timer</h1>
           </div>
-          <button
-            onClick={() => setShowSettings(!showSettings)}
-            className="flex items-center space-x-1.5 bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors"
-          >
-            <Settings2 className="w-4 h-4" />
-            <span>Timer Settings</span>
-          </button>
+          <div className="flex items-center space-x-2">
+            <button
+              onClick={() => {
+                unlockAudio();
+                toggleSound();
+              }}
+              className="flex items-center space-x-1.5 bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors"
+              title={soundEnabled ? 'Mute Sound' : 'Enable Sound'}
+            >
+              {soundEnabled ? <Volume2 className="w-4 h-4 text-emerald-400" /> : <VolumeX className="w-4 h-4 text-zinc-500" />}
+              <span>{soundEnabled ? 'Sound On' : 'Sound Off'}</span>
+            </button>
+          </div>
         </header>
 
-        {showSettings && (
-          <form onSubmit={handleSaveSettings} className="bg-[#0f0f12] border border-[#27272a] rounded-xl p-6 space-y-4">
-            <h3 className="text-sm font-semibold text-zinc-200">Custom Intervals (Minutes)</h3>
-            <div className="grid grid-cols-3 gap-4 text-xs font-mono">
-              <div>
-                <label className="block text-zinc-500 mb-1">Focus Work</label>
-                <input
-                  type="number"
-                  min="1"
-                  max="120"
-                  value={workInput}
-                  onChange={(e) => setWorkInput(Number(e.target.value))}
-                  className="w-full bg-zinc-800 text-zinc-200 border border-zinc-700 rounded px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-zinc-600"
-                />
-              </div>
-              <div>
-                <label className="block text-zinc-500 mb-1">Short Break</label>
-                <input
-                  type="number"
-                  min="1"
-                  max="60"
-                  value={shortInput}
-                  onChange={(e) => setShortInput(Number(e.target.value))}
-                  className="w-full bg-zinc-800 text-zinc-200 border border-zinc-700 rounded px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-zinc-600"
-                />
-              </div>
-              <div>
-                <label className="block text-zinc-500 mb-1">Long Break</label>
-                <input
-                  type="number"
-                  min="1"
-                  max="60"
-                  value={longInput}
-                  onChange={(e) => setLongInput(Number(e.target.value))}
-                  className="w-full bg-zinc-800 text-zinc-200 border border-zinc-700 rounded px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-zinc-600"
-                />
-              </div>
-            </div>
-            <div className="flex justify-end space-x-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowSettings(false)}
-                className="text-xs text-zinc-500 hover:text-zinc-300 px-3 py-1.5 cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="bg-zinc-100 text-zinc-900 text-xs font-semibold px-4 py-1.5 rounded-md hover:bg-white cursor-pointer"
-              >
-                Save Changes
-              </button>
-            </div>
-          </form>
-        )}
-
         {/* Main Focus Display Card */}
-        <div className="bg-[#0f0f12] border border-[#27272a] rounded-2xl p-10 flex flex-col items-center justify-center space-y-8 relative overflow-hidden">
+        <div
+          className={`bg-[#0f0f12] border rounded-2xl p-10 flex flex-col items-center justify-center space-y-8 relative overflow-hidden transition-all duration-300 ${
+            isAlarmActive
+              ? 'border-red-500/80 bg-red-950/10'
+              : isRunning
+              ? 'border-emerald-500/40 shadow-[0_0_40px_rgba(16,185,129,0.06)]'
+              : 'border-[#27272a]'
+          }`}
+        >
           {/* Top Mode Tabs */}
           <div className="flex items-center space-x-2 bg-zinc-900/90 p-1.5 rounded-xl text-xs font-mono border border-zinc-800">
             {[
@@ -197,7 +201,10 @@ export default function TimerPage() {
             ].map((item) => (
               <button
                 key={item.key}
-                onClick={() => setMode(item.key as TimerMode)}
+                onClick={() => {
+                  unlockAudio();
+                  setMode(item.key as TimerMode);
+                }}
                 className={`px-4 py-1.5 rounded-lg transition-colors cursor-pointer ${
                   mode === item.key
                     ? 'bg-zinc-100 text-zinc-900 font-semibold'
@@ -209,47 +216,111 @@ export default function TimerPage() {
             ))}
           </div>
 
-          {/* Large Countdown */}
-          <div className="text-7xl md:text-8xl font-extralight tracking-tighter text-zinc-100 font-mono tabular-nums py-4">
-            {formatTime(timeLeft)}
+          {/* Large Countdown (Click digits to set time directly) */}
+          <div className="text-center space-y-2">
+            {isEditing ? (
+              <div className="flex flex-col items-center space-y-2">
+                <input
+                  ref={inputRef}
+                  type="text"
+                  value={editValue}
+                  onChange={(e) => setEditValue(e.target.value)}
+                  onBlur={handleSaveEdit}
+                  onKeyDown={handleInputKeyDown}
+                  className="text-7xl md:text-8xl font-extralight tracking-tighter text-emerald-400 font-mono tabular-nums bg-transparent border-b-2 border-emerald-500 text-center max-w-xs focus:outline-none"
+                  placeholder="00:01 or 25"
+                />
+                <span className="text-[10px] font-mono text-zinc-500">
+                  Type 00:01 for 1 second, or 5 for 5 minutes
+                </span>
+              </div>
+            ) : (
+              <div>
+                <button
+                  onClick={handleStartEditing}
+                  disabled={isRunning}
+                  className={`text-7xl md:text-8xl font-extralight tracking-tighter text-zinc-100 font-mono tabular-nums py-2 block mx-auto transition-colors cursor-pointer ${
+                    !isRunning ? 'hover:text-emerald-400' : ''
+                  }`}
+                  title={!isRunning ? 'Click numbers to set time' : 'Timer running'}
+                >
+                  {formatTime(timeLeft)}
+                </button>
+                {!isRunning && !isAlarmActive && (
+                  <p className="text-[11px] font-mono text-zinc-500">Click digits to edit time</p>
+                )}
+              </div>
+            )}
           </div>
 
-          {/* Sleek Progress Track */}
+          {/* Quick Duration Presets */}
+          {!isRunning && !isAlarmActive && !isEditing && (
+            <div className="flex items-center space-x-2 text-xs font-mono text-zinc-400">
+              {[5, 10, 15, 25, 45, 60].map((mins) => (
+                <button
+                  key={mins}
+                  onClick={() => {
+                    unlockAudio();
+                    setQuickPreset(mins);
+                  }}
+                  className="px-3 py-1 rounded-lg border bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700 transition-colors cursor-pointer"
+                >
+                  {mins}m
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Progress Track */}
           <div className="w-full max-w-md h-1.5 bg-zinc-800 rounded-full overflow-hidden">
             <div
-              className="h-full bg-emerald-500 transition-all duration-300 rounded-full"
+              className={`h-full transition-all duration-300 rounded-full ${
+                isAlarmActive ? 'bg-red-500' : 'bg-emerald-500'
+              }`}
               style={{ width: `${progressPercent}%` }}
             />
           </div>
 
           {/* Action Controls */}
-          <div className="flex items-center space-x-4 pt-4">
-            {!isRunning ? (
+          {isAlarmActive ? (
+            <div className="flex items-center space-x-4 pt-4">
               <button
-                onClick={startTimer}
-                className="flex items-center space-x-2 bg-zinc-100 text-zinc-900 px-8 py-3 rounded-xl text-sm font-semibold hover:bg-white transition-colors cursor-pointer shadow-lg"
+                onClick={stopAlarm}
+                className="flex items-center space-x-2 bg-red-600 hover:bg-red-500 text-white px-8 py-3 rounded-xl text-sm font-semibold transition-colors cursor-pointer shadow-lg animate-bounce"
               >
-                <Play className="w-4 h-4 fill-zinc-900" />
-                <span>Start Session</span>
+                <BellOff className="w-4 h-4" />
+                <span>Stop Alarm</span>
               </button>
-            ) : (
-              <button
-                onClick={pauseTimer}
-                className="flex items-center space-x-2 bg-amber-500/20 text-amber-300 border border-amber-500/30 px-8 py-3 rounded-xl text-sm font-semibold hover:bg-amber-500/30 transition-colors cursor-pointer"
-              >
-                <Pause className="w-4 h-4 fill-amber-300" />
-                <span>Pause</span>
-              </button>
-            )}
+            </div>
+          ) : (
+            <div className="flex items-center space-x-4 pt-2">
+              {!isRunning ? (
+                <button
+                  onClick={handleStartClick}
+                  className="flex items-center space-x-2 bg-zinc-100 text-zinc-900 px-8 py-3 rounded-xl text-sm font-semibold hover:bg-white transition-colors cursor-pointer shadow-lg"
+                >
+                  <Play className="w-4 h-4 fill-zinc-900" />
+                  <span>Start Session</span>
+                </button>
+              ) : (
+                <button
+                  onClick={pauseTimer}
+                  className="flex items-center space-x-2 bg-amber-500/20 text-amber-300 border border-amber-500/30 px-8 py-3 rounded-xl text-sm font-semibold hover:bg-amber-500/30 transition-colors cursor-pointer"
+                >
+                  <Pause className="w-4 h-4 fill-amber-300" />
+                  <span>Pause</span>
+                </button>
+              )}
 
-            <button
-              onClick={resetTimer}
-              className="p-3 bg-zinc-900 text-zinc-400 hover:text-zinc-100 border border-zinc-800 rounded-xl hover:bg-zinc-800 transition-colors cursor-pointer"
-              title="Reset Timer"
-            >
-              <RotateCcw className="w-5 h-5" />
-            </button>
-          </div>
+              <button
+                onClick={resetTimer}
+                className="p-3 bg-zinc-900 text-zinc-400 hover:text-zinc-100 border border-zinc-800 rounded-xl hover:bg-zinc-800 transition-colors cursor-pointer"
+                title="Reset Timer"
+              >
+                <RotateCcw className="w-5 h-5" />
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Sessions Summary Footer */}

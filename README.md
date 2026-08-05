@@ -23,6 +23,18 @@ When working or studying, context switching kills focus. Jumping between Spotify
 
 ---
 
+## Project Rough Ideas & Planning
+
+For detailed project architecture, design choices, feature dumps, and activity logs:
+
+* [AL-Project-Struct-Idea.md](./Project%20rough%20ideas/AL-Project-Struct-Idea.md)
+* [AL-Decisions.md](./Project%20rough%20ideas/AL-Decisions.md)
+* [AL-Idea-dump.md](./Project%20rough%20ideas/AL-Idea-dump.md)
+* [AL-logger.md](./Project%20rough%20ideas/AL-logger.md)
+
+
+---
+
 ## Tech Stack & Architecture
 
 * **Framework**: [Next.js](https://nextjs.org/) (App Router, React 19, TypeScript)
@@ -51,30 +63,18 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to launch 
 
 ---
 
-## Development Roadmap
+## Feature Status and Roadmap
 
-### Phase 0: Architecture & Mockups (Completed)
-- [x] Defined local-first architecture (Zustand + `localStorage`)
-- [x] Finalized dark minimal UI aesthetic
-- [x] Initialized Next.js project with Bun, TypeScript, and Tailwind CSS
+### Completed Modules
+- [x] Core Layout and Workspace Scaffolding (Sidebar navigation, collapsible utility panel, dark minimal aesthetic)
+- [x] Task Manager Module (Priority sorting, custom categories, category badges, custom select controls)
+- [x] Pomodoro Timer Utility (Live side panel widget, customizable work/break intervals, Zen fullscreen focus mode)
+- [x] Spotify Music Integration (NextAuth OAuth authentication, Web Playback SDK streaming, playlist track selection, player controls)
 
-### Phase 1: Foundation & Core Layout (In Progress)
-- [ ] Install component libraries (`shadcn/ui`, `lucide-react`)
-- [ ] Build global layout frame (Left Sidebar, Main Dashboard, Right Utility Panel)
-- [ ] Implement dark mode design system & tokens
-- [ ] Basic task manager & local persistence
-
-### Phase 2: Workspace & Boards
-- [ ] Integrate Excalidraw canvas wrapper
-- [ ] Board auto-saving to local storage
-- [ ] Sticky notes, drawing tools, and object management
-
-### Phase 3: Productivity & Audio
-- [ ] Pomodoro session logging & focus analytics
-- [ ] Spotify player integration & ambient sound mixer
-- [ ] Markdown notes page
-
-### Phase 4: Polish & Offline Support
-- [ ] Command palette (`Ctrl+K`)
-- [ ] Import / Export board data
-- [ ] Advanced personalization & themes
+### Upcoming Tasks (TODO)
+- [ ] Add illit grwm chime sound notification when pomodoro timer ends
+- [ ] Ambient Sound Generator and Noise Mixer (White, pink, brown, green noise via Web Audio API)
+- [ ] Intensive Focus Mode (Video/Audio side-by-side timer integration)
+- [ ] Notes Module Implementation (Markdown notes editor)
+- [ ] Boards Module Implementation (Excalidraw canvas integration)
+- [ ] MonkeyType Focus Typing Speed Widget Integration

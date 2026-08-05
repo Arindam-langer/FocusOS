@@ -86,6 +86,9 @@
 
 **Remarks:** Codebase refactored into a clean, modular structure ready for production shipping.
 
+## 08-05: Eureka
+
+**Remarks:** if i just think of every part of my project as independant modules it might make the code easier.
 
 
 

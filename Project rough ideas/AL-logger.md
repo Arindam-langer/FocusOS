@@ -154,6 +154,23 @@
 
 **Remarks:** FocusOS is now a true persistent web application. By avoiding heavy ORM abstractions in favor of tagged SQL template literals, the backend remains extremely fast while fully isolating per-user data.
 
+---
+
+## 08-08: Canvas Engine Planning (Pre-Build Notes)
+
+**What:** Planning the infinite canvas workspace module. Excalidraw + Milanote hybrid, scoped down to sticky notes and flow diagram nodes only. No images, no PDFs, no cloud storage. Everything is pure JSON in Postgres.
+
+**Frustrations I know are coming:**
+- Zoom-to-cursor math. Every single person who builds a canvas engine gets this wrong the first time. You scroll to zoom and the entire canvas flies to the top-left corner because you forgot to recompute the offset relative to the mouse position. It is one line of math but it will take an hour of staring at the screen wondering why the fuck the canvas keeps teleporting.
+- Screen-to-world coordinate conversion. Click at pixel (500, 300) on screen, but the canvas is panned and zoomed so that position is actually (1200, -400) in world space. Forget to divide by zoom and suddenly every sticky note spawns in the wrong damn place.
+- Drag vs Pan conflict. Mouse down on a sticky note: should it drag the note or pan the canvas? Mouse down on empty space: pan. Sounds obvious until you realize event propagation in React is a pain in the ass and stopPropagation breaks other things.
+- contentEditable. The single worst API in the entire browser. Double-click a sticky note to edit text, cool. Now try pasting something and watch it inject random `<div>`, `<span>`, and `<br>` tags everywhere. Cursor jumps to the beginning for no reason. Selection disappears on re-render. I already hate this and I have not written a single line yet.
+- Auto-save debouncing. Drag a note for 2 seconds and that is 120 mouse move events, each one changing state. If I save on every change I will DDoS my own database. Need to batch and debounce, but then race conditions show up when the user keeps editing while a save is in flight.
+- Arrow anchor math for diagram connections. Computing where an arrow hits the edge of a rectangle vs a circle is two completely different geometry calculations. Straight lines look dumb when nodes overlap. But curved routing is a rabbit hole I am not going down for MVP.
+
+**Decision:** CSS transform approach (not HTML Canvas). Each object is a real React component with native DOM events and contentEditable text. Will not scale past 200 objects but we do not need it to. This is a personal productivity tool, not Figma.
+
+**Remarks:** Cutting images and PDFs was the smartest decision so far. Zero cloud storage, zero file upload infrastructure, the entire board state fits in a JSONB column. Ship it lean.
 
 
 

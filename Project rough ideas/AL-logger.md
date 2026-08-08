@@ -146,12 +146,13 @@
 
 **Remarks:** The Right Panel now acts as a true global control center for ambient audio, allowing users to tweak their perfect focus mix directly from their task view or Kanban board without switching contexts. Includes a true Master Play/Pause toggle that correctly suspends the global AudioContext and HTMLAudioElements without losing state.
 
+---
 
+## 08-08: Database Authentication and Task Synchronization
 
+**How:** Integrated a Neon Postgres Serverless database using raw SQL to ensure a lightweight and atomic backend. Replaced local-only session logic by integrating NextAuth with a Google OAuth provider, seamlessly tying authenticated Google sessions directly to the Postgres `users` table via custom callbacks. Developed a dynamic frontend Sidebar authentication widget featuring a context menu dropdown, and implemented a full suite of backend CRUD API routes for tasks. Finally, transitioned the Zustand task store to seamlessly synchronize optimistic frontend updates with the database.
 
-
-
-
+**Remarks:** FocusOS is now a true persistent web application. By avoiding heavy ORM abstractions in favor of tagged SQL template literals, the backend remains extremely fast while fully isolating per-user data.
 
 
 

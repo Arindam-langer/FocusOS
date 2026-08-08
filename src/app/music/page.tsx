@@ -1,27 +1,278 @@
-import React from 'react';
+'use client';
+
+import React, { useState } from 'react';
+import {
+  Volume2,
+  VolumeX,
+  CloudRain,
+  Coffee,
+  Flame,
+  Activity,
+} from 'lucide-react';
 import { SpotifyWidget } from '@/components/Music/SpotifyWidget';
+import {
+  toggleSound,
+  setSoundVolume,
+  setMasterVolume,
+  NoiseColor,
+  AmbientSound,
+  SoundId,
+} from '@/utils/noise';
+
+interface NoiseItem {
+  id: NoiseColor;
+  label: string;
+  colorClass: string;
+  activeBorder: string;
+  activeBg: string;
+}
+
+const NOISE_COLORS: NoiseItem[] = [
+  {
+    id: 'white',
+    label: 'White',
+    colorClass: 'text-zinc-200',
+    activeBorder: 'border-zinc-300',
+    activeBg: 'bg-zinc-800/60',
+  },
+  {
+    id: 'pink',
+    label: 'Pink',
+    colorClass: 'text-pink-400',
+    activeBorder: 'border-pink-500/60',
+    activeBg: 'bg-pink-500/10',
+  },
+  {
+    id: 'brown',
+    label: 'Brown',
+    colorClass: 'text-amber-500',
+    activeBorder: 'border-amber-500/60',
+    activeBg: 'bg-amber-500/10',
+  },
+  {
+    id: 'green',
+    label: 'Green',
+    colorClass: 'text-emerald-400',
+    activeBorder: 'border-emerald-500/60',
+    activeBg: 'bg-emerald-500/10',
+  },
+  {
+    id: 'blue',
+    label: 'Blue',
+    colorClass: 'text-blue-400',
+    activeBorder: 'border-blue-500/60',
+    activeBg: 'bg-blue-500/10',
+  },
+  {
+    id: 'violet',
+    label: 'Violet',
+    colorClass: 'text-purple-400',
+    activeBorder: 'border-purple-500/60',
+    activeBg: 'bg-purple-500/10',
+  },
+];
+
+interface AmbientItem {
+  id: AmbientSound;
+  label: string;
+  icon: React.ElementType;
+  colorClass: string;
+  activeBorder: string;
+  activeBg: string;
+}
+
+const AMBIENT_SOUNDS: AmbientItem[] = [
+  {
+    id: 'rain',
+    label: 'Rain',
+    icon: CloudRain,
+    colorClass: 'text-sky-400',
+    activeBorder: 'border-sky-500/60',
+    activeBg: 'bg-sky-500/10',
+  },
+  {
+    id: 'cafe',
+    label: 'Café',
+    icon: Coffee,
+    colorClass: 'text-amber-400',
+    activeBorder: 'border-amber-500/60',
+    activeBg: 'bg-amber-500/10',
+  },
+  {
+    id: 'fireplace',
+    label: 'Fireplace',
+    icon: Flame,
+    colorClass: 'text-orange-500',
+    activeBorder: 'border-orange-500/60',
+    activeBg: 'bg-orange-500/10',
+  },
+];
+
+const PRESET_SOUNDSCAPES = [
+  { label: 'Deep Focus', target: 'green' as NoiseColor },
+  { label: 'Cozy Café', target: 'cafe' as AmbientSound },
+  { label: 'Late Night', target: 'brown' as NoiseColor },
+  { label: 'Rainy Day', target: 'rain' as AmbientSound },
+];
 
 export default function MusicPage() {
+  const [activeSoundsState, setActiveSoundsState] = useState<Record<string, number>>({});
+  const [masterVol, setMasterVolState] = useState(0.8);
+
+  const handleToggleSound = (id: SoundId) => {
+    const isNowActive = toggleSound(id, 0.8);
+    setActiveSoundsState((prev) => {
+      const newState = { ...prev };
+      if (isNowActive) {
+        newState[id] = 0.8;
+      } else {
+        delete newState[id];
+      }
+      return newState;
+    });
+  };
+
+  const handleSoundVolumeChange = (id: SoundId, volume: number) => {
+    setSoundVolume(id, volume);
+    setActiveSoundsState((prev) => ({
+      ...prev,
+      [id]: volume,
+    }));
+  };
+
+  const handleMasterVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = parseFloat(e.target.value);
+    setMasterVolState(val);
+    setMasterVolume(val);
+  };
+
+  const renderCard = (
+    id: SoundId,
+    label: string,
+    colorClass: string,
+    activeBorder: string,
+    activeBg: string,
+    Icon: React.ElementType
+  ) => {
+    const isActive = id in activeSoundsState;
+    const localVol = activeSoundsState[id] || 0;
+
+    return (
+      <div
+        key={id}
+        className={`p-4 rounded-xl border flex flex-col items-center justify-center transition-all ${
+          isActive
+            ? `${activeBorder} ${activeBg} shadow-lg scale-[1.02]`
+            : 'bg-zinc-900/50 border-zinc-800/80 hover:border-zinc-700 hover:bg-zinc-900'
+        }`}
+      >
+        <button
+          onClick={() => handleToggleSound(id)}
+          className="flex flex-col items-center justify-center space-y-2 w-full cursor-pointer focus:outline-none"
+        >
+          <Icon className={`w-5 h-5 ${colorClass} ${isActive ? 'animate-pulse' : ''}`} />
+          <span className={`text-xs font-medium ${isActive ? 'text-zinc-100 font-semibold' : 'text-zinc-300'}`}>
+            {label}
+          </span>
+        </button>
+
+        {isActive && (
+          <div className="w-full mt-3 pt-3 border-t border-zinc-700/50">
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.01"
+              value={localVol}
+              onChange={(e) => handleSoundVolumeChange(id, parseFloat(e.target.value))}
+              className="w-full h-1 rounded-lg cursor-pointer appearance-none bg-zinc-800 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-2.5 [&::-webkit-slider-thumb]:h-2.5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white"
+            />
+          </div>
+        )}
+      </div>
+    );
+  };
+
   return (
-    <div className="flex-1 p-8">
-      <div className="max-w-5xl mx-auto space-y-6">
-        <header>
-          <span className="text-xs font-mono uppercase tracking-widest text-zinc-500">Audio</span>
-          <h1 className="text-3xl font-bold tracking-tight text-zinc-100 mt-2">Music & Ambient Sounds</h1>
+    <div className="flex-1 p-8 select-none">
+      <div className="max-w-6xl mx-auto space-y-8">
+        <header className="flex items-center justify-between">
+          <div>
+            <span className="text-xs font-mono uppercase tracking-widest text-zinc-500">Audio</span>
+            <h1 className="text-3xl font-bold tracking-tight text-zinc-100 mt-1">
+              Music & Ambient Sounds
+            </h1>
+          </div>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Spotify Web Playback Integration */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+          {/* Left Column: Spotify Integration */}
           <SpotifyWidget />
 
-          {/* Ambient Noise Placeholder Section */}
-          <div className="border border-zinc-800 rounded-xl p-6 bg-zinc-950/50 space-y-4">
-            <h2 className="text-lg font-semibold text-zinc-100">Ambient Soundscapes</h2>
-            <p className="text-xs text-zinc-400">
-              Combine background noise generators like rain, cafe, and fireplace with your Spotify tracks for maximal focus.
-            </p>
-            <div className="border border-dashed border-zinc-800 rounded-lg p-8 text-center text-xs text-zinc-500">
-              Ambient sound mixer module coming next
+          {/* Right Column: PomoNoise Ambient Soundscapes */}
+          <div className="bg-[#0f0f12] border border-[#27272a] rounded-2xl p-6 space-y-6">
+            {/* Top Soundscape Preset Chips */}
+            <div className="flex flex-wrap gap-2">
+              {PRESET_SOUNDSCAPES.map((preset) => (
+                <button
+                  key={preset.label}
+                  onClick={() => handleToggleSound(preset.target)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+                    preset.target in activeSoundsState
+                      ? 'bg-zinc-100 text-zinc-900 border-zinc-100 font-semibold'
+                      : 'bg-zinc-900/80 text-zinc-400 border-zinc-800 hover:text-zinc-200 hover:border-zinc-700'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Noise Colors Section */}
+            <div className="space-y-3">
+              <span className="text-xs font-mono uppercase tracking-widest text-zinc-500 font-semibold">
+                Noise Colors
+              </span>
+              <div className="grid grid-cols-3 gap-3">
+                {NOISE_COLORS.map((item) =>
+                  renderCard(item.id, item.label, item.colorClass, item.activeBorder, item.activeBg, Activity)
+                )}
+              </div>
+            </div>
+
+            {/* Ambient Sounds Section */}
+            <div className="space-y-3">
+              <span className="text-xs font-mono uppercase tracking-widest text-zinc-500 font-semibold">
+                Ambient Sounds
+              </span>
+              <div className="grid grid-cols-3 gap-3">
+                {AMBIENT_SOUNDS.map((item) =>
+                  renderCard(item.id, item.label, item.colorClass, item.activeBorder, item.activeBg, item.icon)
+                )}
+              </div>
+            </div>
+
+            {/* Master Volume Controller */}
+            <div className="pt-2 border-t border-zinc-800/60">
+              <div className="bg-zinc-900/80 border border-zinc-800/80 rounded-xl p-3 flex items-center space-x-3">
+                {masterVol === 0 ? (
+                  <VolumeX className="w-4 h-4 text-zinc-500" />
+                ) : (
+                  <Volume2 className="w-4 h-4 text-amber-500" />
+                )}
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  value={masterVol}
+                  onChange={handleMasterVolumeChange}
+                  className="flex-1 accent-amber-500 bg-zinc-800 h-1.5 rounded-lg cursor-pointer"
+                />
+                <span className="text-xs font-mono text-zinc-400 w-8 text-right">
+                  {Math.round(masterVol * 100)}%
+                </span>
+              </div>
             </div>
           </div>
         </div>

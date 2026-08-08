@@ -90,6 +90,33 @@
 
 **Remarks:** if i just think of every part of my project as independant modules it might make the code easier.
 
+---
+
+## 08-05: Ambient White Noise Audio Generator Implementation
+
+**How:** Fixed non-invoked function expression in button event handler, added use client directive to Music page, and implemented toggleWhiteNoise with Web Audio API AudioBufferSourceNode and GainNode for smooth ambient sound playback and pausing.
+
+**Remarks:** Interactive white noise generator functional in Music view.
+
+---
+
+## 08-05: Ambient Soundscapes and Noise Colors Implementation
+
+**How:** Built Web Audio noise synthesis engine (src/utils/noise.ts) providing White, Pink, Brown, Green, Blue, and Violet noise colors alongside Rain, Cafe, and Fireplace ambient textures. Redesigned Music view ambient panel inspired by PomoNoise design layout featuring quick preset chips, grid cards, and master volume control.
+
+**Remarks:** Complete ambient soundscapes module operational with multi-frequency noise colors and real-time volume adjustment.
+
+---
+
+## 08-08: Concurrent Dual Audio Ambient Engine Refactor
+
+**How:** Refactored src/utils/noise.ts to support concurrent audio playback, mapping individual active sound states with their own volume levels. Integrated actual downloaded .mp3 files for Rain, Cafe, and Fireplace while keeping real-time Web Audio API generation for noise colors. Updated UI in Music page to dynamically render individual volume sliders for each active sound card.
+
+**Remarks:** Allows seamless mixing of multiple noise colors and ambient tracks simultaneously (e.g., Brown Noise + Rain), mirroring high-fidelity productivity apps.
+
+
+
+
 
 
 

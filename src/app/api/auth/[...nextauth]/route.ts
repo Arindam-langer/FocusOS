@@ -17,8 +17,8 @@ const SPOTIFY_SCOPES = [
 export const authOptions: NextAuthOptions = {
   providers: [
     GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID || "",
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
+      clientId: process.env.GOOGLE_OAUTH_CLIENT_ID || "",
+      clientSecret: process.env.GOOGLE_OAUTH_CLIENT_SECRET || "",
     }),
     SpotifyProvider({
       clientId: process.env.SPOTIFY_CLIENT_ID || process.env.NEXT_PUBLIC_SPOTIFY_CLIENT_ID || "",
@@ -42,7 +42,7 @@ export const authOptions: NextAuthOptions = {
         const image = user.image || "";
 
         let dbUsers = await sql`SELECT id FROM users WHERE email = ${email}`;
-        
+
         if (dbUsers.length === 0 && email) {
           dbUsers = await sql`
             INSERT INTO users (email, name, image_url) 

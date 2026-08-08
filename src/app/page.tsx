@@ -23,7 +23,7 @@ export default function DashboardPage() {
   const recentTasks = tasks.slice(0, 4);
 
   // Notes
-  const { notes, fetchNotes, setActiveNote } = useNoteStore();
+  const { notes, fetchNotes, fetchNote } = useNoteStore();
   const recentNotes = notes.slice(0, 3);
 
   // Boards
@@ -131,7 +131,7 @@ export default function DashboardPage() {
                         <div 
                           key={note.id}
                           onClick={() => {
-                            setActiveNote(note);
+                            fetchNote(note.id);
                             router.push('/notes');
                           }}
                           className="p-4 hover:bg-zinc-800/40 transition-colors cursor-pointer group flex items-center justify-between"

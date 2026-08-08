@@ -1,0 +1,130 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { Volume2, VolumeX, Activity, Power, X } from 'lucide-react';
+import {
+  subscribeToNoise,
+  getActiveSounds,
+  getSoundVolume,
+  setSoundVolume,
+  toggleSound,
+  getMasterVolume,
+  setMasterVolume,
+  stopAllSounds,
+  SoundId
+} from '@/utils/noise';
+
+export function AmbientWidget() {
+  const [activeSounds, setActiveSounds] = useState<SoundId[]>([]);
+  const [masterVol, setMasterVol] = useState<number>(0.5);
+  const [volumes, setVolumes] = useState<Record<SoundId, number>>({} as any);
+
+  useEffect(() => {
+    const updateState = () => {
+      const current = getActiveSounds();
+      setActiveSounds(current);
+      setMasterVol(getMasterVolume());
+      
+      const newVols: Record<string, number> = {};
+      for (const id of current) {
+        newVols[id] = getSoundVolume(id);
+      }
+      setVolumes(newVols);
+    };
+    
+    // Initial load
+    updateState();
+    
+    // Subscribe to changes
+    const unsubscribe = subscribeToNoise(updateState);
+    return () => {
+      unsubscribe();
+    };
+  }, []);
+
+  if (activeSounds.length === 0) {
+    return null; // Don't render widget if nothing is playing
+  }
+
+  const getLabel = (id: SoundId) => {
+    switch(id) {
+      case 'white': return 'White Noise';
+      case 'pink': return 'Pink Noise';
+      case 'brown': return 'Brown Noise';
+      case 'green': return 'Green Noise';
+      case 'blue': return 'Blue Noise';
+      case 'violet': return 'Violet Noise';
+      case 'rain': return 'Rainfall';
+      case 'cafe': return 'Cozy Café';
+      case 'fireplace': return 'Fireplace';
+      default: return id;
+    }
+  };
+
+  const handleVolumeChange = (id: SoundId, val: number) => {
+    setSoundVolume(id, val);
+    // State is updated automatically via the pub/sub listener!
+  };
+
+  return (
+    <div className="bg-[#0f0f12] border border-[#27272a] rounded-xl p-4 space-y-4 hover:border-zinc-700 transition-colors group">
+      <div className="flex items-center justify-between text-zinc-100">
+        <div className="flex items-center space-x-2">
+          <Activity className="w-4 h-4 text-emerald-400 animate-pulse" />
+          <span className="text-sm font-medium">Ambient Mix</span>
+        </div>
+        <button 
+          onClick={() => stopAllSounds()}
+          className="text-zinc-500 hover:text-red-400 transition-colors p-1 rounded-md hover:bg-zinc-800/50"
+          title="Stop All"
+        >
+          <Power className="w-3.5 h-3.5" />
+        </button>
+      </div>
+
+      <div className="space-y-4 mt-2">
+        {activeSounds.map(id => (
+          <div key={id} className="flex flex-col space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-zinc-400 font-medium">{getLabel(id)}</span>
+              <button 
+                onClick={() => toggleSound(id)} 
+                className="text-zinc-600 hover:text-zinc-300"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </div>
+            <div className="flex items-center w-full">
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+                value={volumes[id] || 0}
+                onChange={(e) => handleVolumeChange(id, parseFloat(e.target.value))}
+                className="w-full h-1 rounded-lg cursor-pointer appearance-none bg-zinc-800 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-2 [&::-webkit-slider-thumb]:h-2 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-zinc-400 hover:[&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:transition-colors"
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="pt-3 border-t border-zinc-800 flex items-center space-x-3">
+        {masterVol === 0 ? (
+          <VolumeX className="w-4 h-4 text-zinc-500" />
+        ) : (
+          <Volume2 className="w-4 h-4 text-amber-500" />
+        )}
+        <input
+          type="range"
+          min="0"
+          max="1"
+          step="0.01"
+          value={masterVol}
+          onChange={(e) => setMasterVolume(parseFloat(e.target.value))}
+          className="flex-1 h-1.5 rounded-lg cursor-pointer appearance-none bg-zinc-800 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-2.5 [&::-webkit-slider-thumb]:h-2.5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-amber-500 hover:[&::-webkit-slider-thumb]:bg-amber-400 [&::-webkit-slider-thumb]:transition-colors"
+        />
+      </div>
+    </div>
+  );
+}

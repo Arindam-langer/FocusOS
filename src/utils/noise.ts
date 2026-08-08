@@ -15,6 +15,18 @@ interface SoundState {
 let activeSounds = new Map<SoundId, SoundState>();
 let masterVolume: number = 0.5;
 
+type Listener = () => void;
+const listeners = new Set<Listener>();
+
+export function subscribeToNoise(listener: Listener) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+function notifyListeners() {
+  listeners.forEach(l => l());
+}
+
 let globalAudioCtx: AudioContext | null = null;
 
 function getAudioContext(): AudioContext | null {
@@ -96,6 +108,7 @@ export function toggleSound(id: SoundId, volume: number = 0.8): boolean {
       state.audioElement.src = '';
     }
     activeSounds.delete(id);
+    notifyListeners();
     return false;
   }
 
@@ -122,6 +135,7 @@ export function toggleSound(id: SoundId, volume: number = 0.8): boolean {
       volume,
       audioElement: audio,
     });
+    notifyListeners();
     return true;
   } else {
     const ctx = getAudioContext();
@@ -170,6 +184,7 @@ export function toggleSound(id: SoundId, volume: number = 0.8): boolean {
       source,
       gain,
     });
+    notifyListeners();
     return true;
   }
 }
@@ -185,6 +200,7 @@ export function setSoundVolume(id: SoundId, volume: number): void {
   } else if (state.type === 'synth' && state.gain && state.ctx) {
     state.gain.gain.setValueAtTime(state.volume * masterVolume * 0.15, state.ctx.currentTime);
   }
+  notifyListeners();
 }
 
 export function setMasterVolume(val: number): void {
@@ -197,6 +213,7 @@ export function setMasterVolume(val: number): void {
       state.gain.gain.setValueAtTime(state.volume * masterVolume * 0.15, state.ctx.currentTime);
     }
   });
+  notifyListeners();
 }
 
 export function getMasterVolume(): number {
@@ -212,5 +229,9 @@ export function stopAllSounds(): void {
 
 export function getActiveSounds(): SoundId[] {
   return Array.from(activeSounds.keys());
+}
+
+export function getSoundVolume(id: SoundId): number {
+  return activeSounds.get(id)?.volume || 0;
 }
 

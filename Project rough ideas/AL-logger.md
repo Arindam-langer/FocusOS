@@ -138,6 +138,15 @@
 
 **Remarks:** Deep architectural fix preventing memory leaks and providing a completely seamless mixing experience.
 
+---
+
+## 08-08: Global Ambient Widget Implementation
+
+**How:** Implemented an event-driven pub/sub architecture directly in the `noise.ts` engine to broadcast active sound state changes globally across the application. Replaced the static UI in `RightPanel.tsx` with a dynamic `AmbientWidget` that subscribes to these events. The widget now displays a real-time list of only the currently playing sounds, featuring live mini-volume sliders for each sound, individual cancel buttons to remove them from the mix, and a global master volume/mute control—all perfectly synced with the main Music page without duplicating React state.
+
+**Remarks:** The Right Panel now acts as a true global control center for ambient audio, allowing users to tweak their perfect focus mix directly from their task view or Kanban board without switching contexts.
+
+
 
 
 

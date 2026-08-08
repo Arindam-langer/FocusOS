@@ -114,6 +114,15 @@
 
 **Remarks:** Allows seamless mixing of multiple noise colors and ambient tracks simultaneously (e.g., Brown Noise + Rain), mirroring high-fidelity productivity apps.
 
+---
+
+## 08-08: Exclusive Sound Categories and Compound Presets
+
+**How:** Updated toggleSound logic in src/utils/noise.ts to strictly enforce maximum one ambient sound and maximum one noise color playing at any time. Refactored MusicPage presets to load compound soundscape states (e.g., Green Noise + Cafe) with pre-configured individual volume levels and dynamic active state tracking.
+
+**Remarks:** Matched Pomonoise behavior ensuring clean mixing of 1 color noise and 1 ambient sound, complete with one-click compound mood presets.
+
+
 
 
 

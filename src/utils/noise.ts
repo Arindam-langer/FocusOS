@@ -78,6 +78,7 @@ function generateNoiseBuffer(ctx: AudioContext, type: NoiseColor): AudioBuffer {
 export function toggleSound(id: SoundId, volume: number = 0.8): boolean {
   if (typeof window === 'undefined') return false;
 
+  // If already playing, stop it
   if (activeSounds.has(id)) {
     const state = activeSounds.get(id)!;
     if (state.type === 'synth' && state.source && state.ctx) {
@@ -96,6 +97,15 @@ export function toggleSound(id: SoundId, volume: number = 0.8): boolean {
   }
 
   const isAmbient = id === 'rain' || id === 'cafe' || id === 'fireplace';
+
+  // Enforce max one per category (one ambient, one color noise)
+  const activeIds = Array.from(activeSounds.keys());
+  for (const activeId of activeIds) {
+    const activeIsAmbient = activeId === 'rain' || activeId === 'cafe' || activeId === 'fireplace';
+    if (activeIsAmbient === isAmbient) {
+      toggleSound(activeId);
+    }
+  }
 
   if (isAmbient) {
     const audio = new Audio(`/${id}.mp3`);
@@ -196,3 +206,8 @@ export function stopAllSounds(): void {
     toggleSound(id);
   }
 }
+
+export function getActiveSounds(): SoundId[] {
+  return Array.from(activeSounds.keys());
+}
+

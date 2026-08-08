@@ -14,6 +14,8 @@ import {
   toggleSound,
   setSoundVolume,
   setMasterVolume,
+  getActiveSounds,
+  stopAllSounds,
   NoiseColor,
   AmbientSound,
   SoundId,
@@ -109,27 +111,40 @@ const AMBIENT_SOUNDS: AmbientItem[] = [
 ];
 
 const PRESET_SOUNDSCAPES = [
-  { label: 'Deep Focus', target: 'green' as NoiseColor },
-  { label: 'Cozy Café', target: 'cafe' as AmbientSound },
-  { label: 'Late Night', target: 'brown' as NoiseColor },
-  { label: 'Rainy Day', target: 'rain' as AmbientSound },
+  { label: 'Deep Focus', sounds: [{ id: 'green' as SoundId, vol: 0.8 }, { id: 'cafe' as SoundId, vol: 0.3 }] },
+  { label: 'Cozy Café', sounds: [{ id: 'cafe' as SoundId, vol: 0.8 }, { id: 'brown' as SoundId, vol: 0.3 }] },
+  { label: 'Late Night', sounds: [{ id: 'brown' as SoundId, vol: 0.8 }, { id: 'rain' as SoundId, vol: 0.4 }] },
+  { label: 'Rainy Day', sounds: [{ id: 'rain' as SoundId, vol: 0.8 }, { id: 'pink' as SoundId, vol: 0.2 }] },
 ];
 
 export default function MusicPage() {
   const [activeSoundsState, setActiveSoundsState] = useState<Record<string, number>>({});
   const [masterVol, setMasterVolState] = useState(0.8);
 
-  const handleToggleSound = (id: SoundId) => {
-    const isNowActive = toggleSound(id, 0.8);
+  const syncActiveState = () => {
+    const currentActive = getActiveSounds();
     setActiveSoundsState((prev) => {
-      const newState = { ...prev };
-      if (isNowActive) {
-        newState[id] = 0.8;
-      } else {
-        delete newState[id];
+      const newState: Record<string, number> = {};
+      for (const id of currentActive) {
+        newState[id] = prev[id] || 0.8;
       }
       return newState;
     });
+  };
+
+  const handleToggleSound = (id: SoundId) => {
+    toggleSound(id, 0.8);
+    syncActiveState();
+  };
+
+  const handlePreset = (presetSounds: { id: SoundId; vol: number }[]) => {
+    stopAllSounds();
+    const newState: Record<string, number> = {};
+    for (const { id, vol } of presetSounds) {
+      toggleSound(id, vol);
+      newState[id] = vol;
+    }
+    setActiveSoundsState(newState);
   };
 
   const handleSoundVolumeChange = (id: SoundId, volume: number) => {
@@ -144,6 +159,12 @@ export default function MusicPage() {
     const val = parseFloat(e.target.value);
     setMasterVolState(val);
     setMasterVolume(val);
+  };
+
+  const isPresetActive = (presetSounds: { id: SoundId; vol: number }[]) => {
+    const currentActive = getActiveSounds();
+    if (currentActive.length !== presetSounds.length) return false;
+    return presetSounds.every((s) => currentActive.includes(s.id));
   };
 
   const renderCard = (
@@ -216,9 +237,9 @@ export default function MusicPage() {
               {PRESET_SOUNDSCAPES.map((preset) => (
                 <button
                   key={preset.label}
-                  onClick={() => handleToggleSound(preset.target)}
+                  onClick={() => handlePreset(preset.sounds)}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
-                    preset.target in activeSoundsState
+                    isPresetActive(preset.sounds)
                       ? 'bg-zinc-100 text-zinc-900 border-zinc-100 font-semibold'
                       : 'bg-zinc-900/80 text-zinc-400 border-zinc-800 hover:text-zinc-200 hover:border-zinc-700'
                   }`}

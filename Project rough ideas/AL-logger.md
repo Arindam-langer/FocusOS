@@ -122,6 +122,15 @@
 
 **Remarks:** Matched Pomonoise behavior ensuring clean mixing of 1 color noise and 1 ambient sound, complete with one-click compound mood presets.
 
+---
+
+## 08-08: Volume Slider UI Refinement
+
+**How:** Converted native range inputs to custom styled WebKit pseudo-elements across the Music page. Shrunk the individual track sliders to a minimal 8px thumb that illuminates on hover, and styled the master volume thumb with the application's signature amber accent color.
+
+**Remarks:** Small CSS aesthetic tweaks making the volume mixing dials more minimal and native-feeling.
+
+
 
 
 

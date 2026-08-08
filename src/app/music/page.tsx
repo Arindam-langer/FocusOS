@@ -206,7 +206,7 @@ export default function MusicPage() {
               step="0.01"
               value={localVol}
               onChange={(e) => handleSoundVolumeChange(id, parseFloat(e.target.value))}
-              className="w-full h-1 rounded-lg cursor-pointer appearance-none bg-zinc-800 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-2.5 [&::-webkit-slider-thumb]:h-2.5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white"
+              className="w-full h-1 rounded-lg cursor-pointer appearance-none bg-zinc-800 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-2 [&::-webkit-slider-thumb]:h-2 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-zinc-400 hover:[&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:transition-colors"
             />
           </div>
         )}
@@ -288,7 +288,7 @@ export default function MusicPage() {
                   step="0.01"
                   value={masterVol}
                   onChange={handleMasterVolumeChange}
-                  className="flex-1 accent-amber-500 bg-zinc-800 h-1.5 rounded-lg cursor-pointer"
+                  className="flex-1 h-1.5 rounded-lg cursor-pointer appearance-none bg-zinc-800 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-2.5 [&::-webkit-slider-thumb]:h-2.5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-amber-500 hover:[&::-webkit-slider-thumb]:bg-amber-400 [&::-webkit-slider-thumb]:transition-colors"
                 />
                 <span className="text-xs font-mono text-zinc-400 w-8 text-right">
                   {Math.round(masterVol * 100)}%

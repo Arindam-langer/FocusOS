@@ -15,12 +15,14 @@ import {
   Settings,
   PanelLeftClose,
   PanelLeftOpen,
+  PencilRuler,
 } from 'lucide-react';
 import { useCoreStore } from '@/store/useCoreStore';
 
 const NAV_ITEMS = [
   { name: 'Dashboard', href: '/', icon: LayoutDashboard },
-  { name: 'Boards', href: '/boards', icon: SquareKanban },
+  { name: 'Mind Dumps', href: '/boards', icon: SquareKanban },
+  { name: 'Excalidraw', href: '/excalidraw', icon: PencilRuler },
   { name: 'Tasks', href: '/tasks', icon: CheckSquare },
   { name: 'Timer', href: '/timer', icon: Timer },
   { name: 'Music', href: '/music', icon: Music },

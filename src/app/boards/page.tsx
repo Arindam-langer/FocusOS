@@ -85,7 +85,7 @@ export default function BoardsPage() {
               Workspace
             </span>
             <h1 className="text-3xl font-bold tracking-tight text-zinc-100 mt-2">
-              Boards
+              Mind Dumps
             </h1>
           </div>
           {status === 'authenticated' && (
@@ -94,7 +94,7 @@ export default function BoardsPage() {
               className="flex items-center space-x-2 bg-zinc-100 text-zinc-900 px-4 py-2 rounded-md hover:bg-white transition-colors font-medium text-sm cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>New Board</span>
+              <span>New Dump</span>
             </button>
           )}
         </header>
@@ -102,7 +102,7 @@ export default function BoardsPage() {
         {status === 'unauthenticated' && (
           <div className="border border-dashed border-zinc-800 rounded-xl p-12 text-center">
             <p className="text-zinc-400 text-sm">
-              Sign in to create and manage your boards.
+              Sign in to create and manage your mind dumps.
             </p>
           </div>
         )}
@@ -122,7 +122,7 @@ export default function BoardsPage() {
           <div className="border border-dashed border-zinc-800 rounded-xl p-12 text-center">
             <SquareKanban className="w-10 h-10 text-zinc-600 mx-auto mb-4" />
             <p className="text-zinc-400 text-sm">
-              No boards yet. Create your first workspace to get started.
+              No mind dumps yet. Create your first workspace to get started.
             </p>
           </div>
         )}
@@ -145,7 +145,7 @@ export default function BoardsPage() {
                   <button
                     onClick={(e) => deleteBoard(board.id, e)}
                     className="opacity-0 group-hover:opacity-100 p-1.5 rounded-md text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-all cursor-pointer"
-                    title="Delete board"
+                    title="Delete mind dump"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>

@@ -101,7 +101,7 @@ export default function BoardPage({ params }: { params: Promise<{ id: string }> 
         <div className="text-center space-y-4">
           <p className="text-zinc-400 text-sm">Board not found.</p>
           <Link href="/boards" className="text-sm text-zinc-500 hover:text-zinc-300 transition-colors">
-            Back to Boards
+            Back to Mind Dumps
           </Link>
         </div>
       </div>
@@ -124,7 +124,7 @@ export default function BoardPage({ params }: { params: Promise<{ id: string }> 
           <Link
             href="/boards"
             className="p-1.5 rounded-md text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800/50 transition-colors"
-            title="Back to Boards"
+            title="Back to Mind Dumps"
           >
             <ArrowLeft className="w-4 h-4" />
           </Link>

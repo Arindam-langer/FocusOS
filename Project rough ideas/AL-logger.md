@@ -184,7 +184,10 @@
 
 **Remarks:** The classic React vs raw DOM battle. `contentEditable` remains the absolute worst API in the browser. But the canvas is now stable, coordinates are mapped correctly, and auto-save debounce is working beautifully without DDoS-ing the Neon DB.
 
+---
 
+## 08-08: Excalidraw Module Pivot and Feature Creep Avoidance
 
+**How:** Attempted to build a flowchart system using `perfect-arrows` to draw Bezier curves between Diagram Nodes. Discovered that doing exact mathematical drop detection and connection routing across nodes with dynamic Z-indexes is incredibly difficult and unstable in a purely DOM-based React setup. Decided to roll back all diagramming code, wipe it from the repository using `git checkout -- src/`, and integrate the official `@excalidraw/excalidraw` package as an independent module. Renamed the native Canvas module to "Mind Dumps" to emphasize its stripped-down, sticky-notes-only nature.
 
-
+**Remarks (Things we are explicitly NOT doing):** We are NOT rebuilding Miro. The native canvas will remain a dumb corkboard for sticky notes. When the user wants complex flowcharting, they use the new dedicated Excalidraw module. Knowing when to stop building a feature and just use an external package is the difference between shipping a product and being stuck in a repo for 6 months.

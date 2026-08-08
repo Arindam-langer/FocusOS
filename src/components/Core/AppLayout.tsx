@@ -5,10 +5,20 @@ import { Sidebar } from '@/components/Core/Sidebar';
 import { RightPanel } from '@/components/Core/RightPanel';
 import { TimerController } from '@/components/Core/TimerController';
 import { useCoreStore } from '@/store/useCoreStore';
+import { useTaskStore } from '@/store/useTaskStore';
+import { useSession } from 'next-auth/react';
 import { Maximize2, Minimize2 } from 'lucide-react';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const { isZenMode, toggleZenMode, setZenMode } = useCoreStore();
+  const { status } = useSession();
+  const { fetchTasks } = useTaskStore();
+
+  useEffect(() => {
+    if (status === 'authenticated') {
+      fetchTasks();
+    }
+  }, [status, fetchTasks]);
 
   useEffect(() => {
     const handleFullscreenChange = () => {

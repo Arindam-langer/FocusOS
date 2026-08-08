@@ -19,10 +19,12 @@ export default function DashboardPage() {
               Focus Workspace
             </h1>
           </div>
-          <Link href="/boards" className="flex items-center space-x-2 bg-zinc-100 text-zinc-900 px-4 py-2 rounded-md hover:bg-white transition-colors font-medium text-sm">
-            <Plus className="w-4 h-4" />
-            <span>New Board</span>
-          </Link>
+          <div className="flex items-center space-x-3">
+            <Link href="/boards" className="flex items-center space-x-2 bg-zinc-100 text-zinc-900 px-4 py-2 rounded-md hover:bg-white transition-colors font-medium text-sm">
+              <Plus className="w-4 h-4" />
+              <span>New Board</span>
+            </Link>
+          </div>
         </header>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

@@ -1,5 +1,7 @@
 import NextAuth, { NextAuthOptions } from "next-auth";
 import SpotifyProvider from "next-auth/providers/spotify";
+import GoogleProvider from "next-auth/providers/google";
+import { neon } from "@neondatabase/serverless";
 
 const SPOTIFY_SCOPES = [
   "user-read-email",
@@ -14,6 +16,10 @@ const SPOTIFY_SCOPES = [
 
 export const authOptions: NextAuthOptions = {
   providers: [
+    GoogleProvider({
+      clientId: process.env.GOOGLE_CLIENT_ID || "",
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
+    }),
     SpotifyProvider({
       clientId: process.env.SPOTIFY_CLIENT_ID || process.env.NEXT_PUBLIC_SPOTIFY_CLIENT_ID || "",
       clientSecret: process.env.SPOTIFY_CLIENT_SECRET || "",
@@ -25,25 +31,52 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   callbacks: {
-    async jwt({ token, account }) {
-      if (account) {
-        token.accessToken = account.access_token;
-        token.refreshToken = account.refresh_token;
-        token.accessTokenExpires = (account.expires_at ?? 0) * 1000;
+    async jwt({ token, account, user }) {
+      if (account && user) {
+        const sql = neon(process.env.DATABASE_URL!);
+        const email = user.email || "";
+        const name = user.name || "";
+        const image = user.image || "";
+
+        let dbUsers = await sql`SELECT id FROM users WHERE email = ${email}`;
+        
+        if (dbUsers.length === 0 && email) {
+          dbUsers = await sql`
+            INSERT INTO users (email, name, image_url) 
+            VALUES (${email}, ${name}, ${image}) 
+            RETURNING id
+          `;
+        }
+
+        if (dbUsers.length > 0) {
+          token.dbUserId = dbUsers[0].id;
+        }
+
+        if (account.provider === "spotify") {
+          token.accessToken = account.access_token;
+          token.refreshToken = account.refresh_token;
+          token.accessTokenExpires = (account.expires_at ?? 0) * 1000;
+        }
         return token;
       }
 
       // Return previous token if the access token has not expired yet
-      if (Date.now() < (token.accessTokenExpires as number)) {
+      if (token.accessTokenExpires && Date.now() < (token.accessTokenExpires as number)) {
         return token;
       }
 
       // Access token has expired, try to update it
-      return refreshAccessToken(token);
+      if (token.refreshToken) {
+        return refreshAccessToken(token);
+      }
+      return token;
     },
     async session({ session, token }) {
       session.accessToken = token.accessToken as string;
       session.error = token.error as string | undefined;
+      if (session.user && token.dbUserId) {
+        session.user.id = token.dbUserId as string;
+      }
       return session;
     },
   },

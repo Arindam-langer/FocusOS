@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Volume2, VolumeX, Activity, Power, X } from 'lucide-react';
+import { Volume2, VolumeX, Activity, Play, Pause, X } from 'lucide-react';
 import {
   subscribeToNoise,
   getActiveSounds,
@@ -10,13 +10,15 @@ import {
   toggleSound,
   getMasterVolume,
   setMasterVolume,
-  stopAllSounds,
+  getIsMasterPaused,
+  toggleMasterPause,
   SoundId
 } from '@/utils/noise';
 
 export function AmbientWidget() {
   const [activeSounds, setActiveSounds] = useState<SoundId[]>([]);
   const [masterVol, setMasterVol] = useState<number>(0.5);
+  const [isPaused, setIsPaused] = useState<boolean>(false);
   const [volumes, setVolumes] = useState<Record<SoundId, number>>({} as any);
 
   useEffect(() => {
@@ -24,6 +26,7 @@ export function AmbientWidget() {
       const current = getActiveSounds();
       setActiveSounds(current);
       setMasterVol(getMasterVolume());
+      setIsPaused(getIsMasterPaused());
       
       const newVols: Record<string, number> = {};
       for (const id of current) {
@@ -70,15 +73,15 @@ export function AmbientWidget() {
     <div className="bg-[#0f0f12] border border-[#27272a] rounded-xl p-4 space-y-4 hover:border-zinc-700 transition-colors group">
       <div className="flex items-center justify-between text-zinc-100">
         <div className="flex items-center space-x-2">
-          <Activity className="w-4 h-4 text-emerald-400 animate-pulse" />
+          <Activity className={`w-4 h-4 text-emerald-400 ${!isPaused ? 'animate-pulse' : 'opacity-50'}`} />
           <span className="text-sm font-medium">Ambient Mix</span>
         </div>
         <button 
-          onClick={() => stopAllSounds()}
-          className="text-zinc-500 hover:text-red-400 transition-colors p-1 rounded-md hover:bg-zinc-800/50"
-          title="Stop All"
+          onClick={() => toggleMasterPause()}
+          className="text-zinc-500 hover:text-amber-400 transition-colors p-1 rounded-md hover:bg-zinc-800/50"
+          title={isPaused ? "Play" : "Pause"}
         >
-          <Power className="w-3.5 h-3.5" />
+          {isPaused ? <Play className="w-4 h-4 fill-current" /> : <Pause className="w-4 h-4 fill-current" />}
         </button>
       </div>
 

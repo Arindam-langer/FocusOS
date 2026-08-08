@@ -38,7 +38,7 @@ function getAudioContext(): AudioContext | null {
     if (!AudioCtx) return null;
     globalAudioCtx = new AudioCtx();
   }
-  if (globalAudioCtx.state === 'suspended') {
+  if (globalAudioCtx.state === 'suspended' && !isMasterPaused) {
     globalAudioCtx.resume();
   }
   return globalAudioCtx;
@@ -127,7 +127,9 @@ export function toggleSound(id: SoundId, volume: number = 0.8): boolean {
     const audio = new Audio(`/${id}.mp3`);
     audio.loop = true;
     audio.volume = Math.max(0, Math.min(1, volume * masterVolume));
-    audio.play().catch(() => {});
+    if (!isMasterPaused) {
+      audio.play().catch(() => {});
+    }
 
     activeSounds.set(id, {
       id,
@@ -220,11 +222,46 @@ export function getMasterVolume(): number {
   return masterVolume;
 }
 
+let isMasterPaused = false;
+
+export function getIsMasterPaused(): boolean {
+  return isMasterPaused;
+}
+
+export function toggleMasterPause(): boolean {
+  isMasterPaused = !isMasterPaused;
+  
+  if (isMasterPaused) {
+    if (globalAudioCtx && globalAudioCtx.state === 'running') {
+      globalAudioCtx.suspend();
+    }
+    activeSounds.forEach(state => {
+      if (state.type === 'audio' && state.audioElement) {
+        state.audioElement.pause();
+      }
+    });
+  } else {
+    if (globalAudioCtx && globalAudioCtx.state === 'suspended') {
+      globalAudioCtx.resume();
+    }
+    activeSounds.forEach(state => {
+      if (state.type === 'audio' && state.audioElement) {
+        state.audioElement.play().catch(() => {});
+      }
+    });
+  }
+  
+  notifyListeners();
+  return isMasterPaused;
+}
+
 export function stopAllSounds(): void {
   const ids = Array.from(activeSounds.keys());
   for (const id of ids) {
     toggleSound(id);
   }
+  isMasterPaused = false;
+  notifyListeners();
 }
 
 export function getActiveSounds(): SoundId[] {

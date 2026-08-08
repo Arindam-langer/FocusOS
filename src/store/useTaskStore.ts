@@ -27,6 +27,7 @@ interface TaskState {
   setFilter: (filter: 'all' | 'active' | 'completed') => void;
   setCategoryFilter: (category: string | null) => void;
   setSortBy: (sortBy: SortOption) => void;
+  fetchTasks: () => Promise<void>;
 }
 
 const priorityWeight: Record<TaskPriority, number> = {
@@ -68,9 +69,11 @@ export const useTaskStore = create<TaskState>()(
       filter: 'all',
       categoryFilter: null,
       sortBy: 'priority-desc',
-      addTask: (title: string, priority: TaskPriority = 'medium', category: string = 'General') =>
+      addTask: async (title: string, priority: TaskPriority = 'medium', category: string = 'General') => {
+        const cleanCategory = category.trim() || 'General';
+        const tempId = crypto.randomUUID();
+        
         set((state) => {
-          const cleanCategory = category.trim() || 'General';
           const newCategories = state.categories.includes(cleanCategory)
             ? state.categories
             : [...state.categories, cleanCategory];
@@ -79,7 +82,7 @@ export const useTaskStore = create<TaskState>()(
             categories: newCategories,
             tasks: [
               {
-                id: crypto.randomUUID(),
+                id: tempId,
                 title,
                 completed: false,
                 priority,
@@ -89,15 +92,56 @@ export const useTaskStore = create<TaskState>()(
               ...state.tasks,
             ],
           };
-        }),
-      toggleTask: (id: string) =>
+        });
+
+        try {
+          const res = await fetch('/api/tasks', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title, priority, category: cleanCategory, status: 'todo' })
+          });
+          if (res.ok) {
+            const dbTask = await res.json();
+            set((state) => ({
+              tasks: state.tasks.map(t => t.id === tempId ? { ...t, id: dbTask.id } : t)
+            }));
+          }
+        } catch (e) { console.error('API Error:', e); }
+      },
+      toggleTask: async (id: string) => {
+        let currentCompleted = false;
         set((state) => ({
-          tasks: state.tasks.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t)),
-        })),
-      deleteTask: (id: string) =>
+          tasks: state.tasks.map((t) => {
+            if (t.id === id) {
+              currentCompleted = !t.completed;
+              return { ...t, completed: currentCompleted };
+            }
+            return t;
+          }),
+        }));
+        
+        // Skip DB update if it's a temporary local-only ID (rare race condition)
+        if (!id.includes('-')) return; 
+
+        try {
+          await fetch('/api/tasks', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, status: currentCompleted ? 'done' : 'todo' })
+          });
+        } catch (e) { console.error('API Error:', e); }
+      },
+      deleteTask: async (id: string) => {
         set((state) => ({
           tasks: state.tasks.filter((t) => t.id !== id),
-        })),
+        }));
+
+        try {
+          await fetch(`/api/tasks?id=${id}`, {
+            method: 'DELETE',
+          });
+        } catch (e) { console.error('API Error:', e); }
+      },
       addCategory: (name: string) =>
         set((state) => {
           const cleanName = name.trim();
@@ -112,6 +156,31 @@ export const useTaskStore = create<TaskState>()(
       setFilter: (filter) => set({ filter }),
       setCategoryFilter: (categoryFilter) => set({ categoryFilter }),
       setSortBy: (sortBy) => set({ sortBy }),
+      fetchTasks: async () => {
+        try {
+          const res = await fetch('/api/tasks');
+          if (res.ok) {
+            const dbTasks = await res.json();
+            const mappedTasks = dbTasks.map((t: any) => ({
+              id: t.id,
+              title: t.title,
+              completed: t.status === 'done',
+              priority: t.priority as TaskPriority,
+              category: t.category || 'General',
+              createdAt: new Date(t.created_at).getTime()
+            }));
+            
+            const newCategories = Array.from(new Set(mappedTasks.map((t: any) => t.category))) as string[];
+            
+            set((state) => {
+              const mergedCategories = Array.from(new Set([...state.categories, ...newCategories]));
+              return { tasks: mappedTasks, categories: mergedCategories };
+            });
+          }
+        } catch (e) {
+          console.error('Failed to fetch tasks from API', e);
+        }
+      },
     }),
     {
       name: 'focusos-tasks-storage',

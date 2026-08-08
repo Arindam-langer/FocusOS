@@ -132,6 +132,9 @@ export function StickyNote({ id, x, y, width, height, content, zIndex, isSelecte
 
     setTimeout(() => {
       if (textRef.current) {
+        if (!content.text) {
+          textRef.current.innerText = ''; // Clear placeholder
+        }
         textRef.current.focus();
         // Place cursor at end
         const range = document.createRange();
@@ -142,16 +145,24 @@ export function StickyNote({ id, x, y, width, height, content, zIndex, isSelecte
         sel?.addRange(range);
       }
     }, 0);
-  }, [id, selectObject, bringToFront]);
+  }, [id, selectObject, bringToFront, content.text]);
+
+  // Sync text manually when not editing to prevent cursor jumping backwards on typing
+  useEffect(() => {
+    if (textRef.current && !isEditing) {
+      textRef.current.innerText = content.text || 'Double-click to edit...';
+    }
+  }, [content.text, isEditing]);
 
   const handleBlur = useCallback(() => {
     setIsEditing(false);
-    if (textRef.current) {
-      const text = textRef.current.innerText;
-      updateObject(id, {
-        content: { ...content, text },
-      });
-    }
+  }, []);
+
+  const handleInput = useCallback((e: React.FormEvent<HTMLDivElement>) => {
+    const text = e.currentTarget.innerText;
+    updateObject(id, {
+      content: { ...content, text },
+    });
   }, [id, content, updateObject]);
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
@@ -243,13 +254,12 @@ export function StickyNote({ id, x, y, width, height, content, zIndex, isSelecte
           contentEditable={isEditing}
           suppressContentEditableWarning
           onBlur={handleBlur}
+          onInput={handleInput}
           onKeyDown={handleKeyDown}
           onPaste={handlePaste}
           className="flex-1 p-3 text-sm leading-relaxed outline-none overflow-y-auto whitespace-pre-wrap"
           style={{ color: colors.text }}
-        >
-          {content.text || 'Double-click to edit...'}
-        </div>
+        />
 
         {/* Resize Handle */}
         {!isEditing && isSelected && (

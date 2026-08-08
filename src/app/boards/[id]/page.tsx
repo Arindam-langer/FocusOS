@@ -12,9 +12,10 @@ export default function BoardPage({ params }: { params: Promise<{ id: string }> 
   const { id } = use(params);
   const { status } = useSession();
   const router = useRouter();
-  const { setBoardId, setBoardTitle, boardTitle, setObjects } = useBoardStore();
+  const { setBoardId, setBoardTitle, boardTitle, setObjects, objects, isDirty, markClean } = useBoardStore();
   const [isLoading, setIsLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
 
   useEffect(() => {
     if (status === 'unauthenticated') {
@@ -26,6 +27,43 @@ export default function BoardPage({ params }: { params: Promise<{ id: string }> 
       fetchBoard();
     }
   }, [status, id]);
+
+  // Debounced Auto-Save
+  useEffect(() => {
+    if (!isDirty || isLoading || notFound) return;
+
+    setSaveStatus('saving');
+    
+    const timeout = setTimeout(async () => {
+      try {
+        // Save objects
+        const res = await fetch(`/api/boards/${id}/objects`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ objects }),
+        });
+        
+        // Save title
+        await fetch(`/api/boards/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: boardTitle }),
+        });
+        
+        if (res.ok) {
+          markClean();
+          setSaveStatus('saved');
+          setTimeout(() => {
+            setSaveStatus((current) => current === 'saved' ? 'idle' : current);
+          }, 2000);
+        }
+      } catch (e) {
+        console.error("Save error", e);
+      }
+    }, 1000); // 1s debounce
+
+    return () => clearTimeout(timeout);
+  }, [isDirty, objects, boardTitle, id, isLoading, notFound, markClean]);
 
   async function fetchBoard() {
     try {
@@ -90,9 +128,16 @@ export default function BoardPage({ params }: { params: Promise<{ id: string }> 
           >
             <ArrowLeft className="w-4 h-4" />
           </Link>
-          <span className="text-sm font-medium text-zinc-300 truncate max-w-xs">
-            {boardTitle}
-          </span>
+          <input 
+            type="text"
+            value={boardTitle}
+            onChange={(e) => setBoardTitle(e.target.value)}
+            className="text-sm font-medium text-zinc-300 bg-transparent outline-none hover:bg-zinc-800/50 focus:bg-zinc-800/50 px-2 py-1 rounded transition-colors w-48 truncate"
+          />
+        </div>
+        <div className="flex items-center">
+          {saveStatus === 'saving' && <span className="text-xs text-zinc-500 animate-pulse">Saving...</span>}
+          {saveStatus === 'saved' && <span className="text-xs text-emerald-500">Saved</span>}
         </div>
       </div>
 

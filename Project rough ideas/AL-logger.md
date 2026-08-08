@@ -172,6 +172,17 @@
 
 **Remarks:** Cutting images and PDFs was the smartest decision so far. Zero cloud storage, zero file upload infrastructure, the entire board state fits in a JSONB column. Ship it lean.
 
+---
+
+## 08-08: Canvas Engine Implementation Reality Check
+
+**How:** Built the infinite canvas workspace and immediately ran into the exact nightmares predicted. 
+- Started by adding CSS `transform` for pan/zoom which worked great, but then added a `10000px` negative margin to the world container to expand the clickable background. This completely broke the coordinate system—clicked the center of the screen, and sticky notes spawned 5000 pixels off-screen in the abyss. Fixed by removing the massive negative margins and just relying on the parent container for background clicks.
+- Added sticky notes with `contentEditable`. As expected, it was hell. Added an `onInput` handler to save text while typing, but React's state updates caused the component to re-render. Every re-render destroyed the DOM text node, forcing the cursor to jump back to index 0 on every single keystroke (typing backwards!). Fixed by detaching React from the inner text rendering while `isEditing` is true, letting raw DOM handle the cursor and manually syncing it with a `useEffect`.
+- Implemented a 1-second debounce for auto-saving to Postgres. Realized that if the user resized the note and refreshed instantly, the 1-second timer got killed and size changes were lost. 
+- Switched from auto-expanding height to true manual resizing by adding a bottom-right drag handle, allowing exact width/height control and native scrolling for overflow text.
+
+**Remarks:** The classic React vs raw DOM battle. `contentEditable` remains the absolute worst API in the browser. But the canvas is now stable, coordinates are mapped correctly, and auto-save debounce is working beautifully without DDoS-ing the Neon DB.
 
 
 

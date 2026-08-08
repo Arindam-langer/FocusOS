@@ -30,6 +30,9 @@ export const authOptions: NextAuthOptions = {
       },
     }),
   ],
+  pages: {
+    signIn: '/',
+  },
   callbacks: {
     async jwt({ token, account, user }) {
       if (account && user) {

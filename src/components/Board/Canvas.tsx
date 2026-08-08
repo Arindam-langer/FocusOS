@@ -2,6 +2,8 @@
 
 import React, { useRef, useState, useCallback, useEffect } from 'react';
 import { useBoardStore } from '@/store/useBoardStore';
+import { StickyNote } from '@/components/Board/StickyNote';
+import { StickyNoteIcon } from 'lucide-react';
 
 const GRID_SIZE = 24;
 
@@ -38,13 +40,68 @@ function ZoomIndicator({ zoom, onReset }: { zoom: number; onReset: () => void })
   );
 }
 
-export function Canvas({ children }: { children?: React.ReactNode }) {
+// Floating toolbar for adding objects
+function CanvasToolbar({ onAddStickyNote }: { onAddStickyNote: () => void }) {
+  return (
+    <div
+      className="absolute top-4 left-1/2 -translate-x-1/2 z-50 flex items-center space-x-1 bg-[#18181b]/90 border border-zinc-800 rounded-lg px-2 py-1.5 backdrop-blur-sm"
+      onMouseDown={(e) => e.stopPropagation()}
+      onMouseUp={(e) => e.stopPropagation()}
+      onWheel={(e) => e.stopPropagation()}
+    >
+      <button
+        type="button"
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          onAddStickyNote();
+        }}
+        className="flex items-center space-x-2 px-3 py-1.5 rounded-md text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/50 transition-colors text-sm cursor-pointer"
+        title="Add Sticky Note"
+      >
+        <StickyNoteIcon className="w-4 h-4" />
+        <span className="text-xs font-medium">Note</span>
+      </button>
+    </div>
+  );
+}
+
+export function Canvas() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const { offsetX, offsetY, zoom, setOffset, setZoom, resetView, selectObject } = useBoardStore();
+  const {
+    offsetX, offsetY, zoom,
+    setOffset, setZoom, resetView,
+    objects, selectedObjectId, selectObject,
+    addObject,
+  } = useBoardStore();
 
   const [isPanning, setIsPanning] = useState(false);
   const [panStart, setPanStart] = useState({ x: 0, y: 0 });
   const [panOffsetStart, setPanOffsetStart] = useState({ x: 0, y: 0 });
+
+  // -- Add Sticky Note at viewport center --
+  const handleAddStickyNote = useCallback(() => {
+    console.log("Add sticky note clicked");
+    const container = containerRef.current;
+    if (!container) return;
+
+    const rect = container.getBoundingClientRect();
+    const centerScreenX = rect.width / 2;
+    const centerScreenY = rect.height / 2;
+
+    // Convert screen center to world coordinates
+    const worldX = (centerScreenX - offsetX) / zoom;
+    const worldY = (centerScreenY - offsetY) / zoom;
+
+    addObject({
+      type: 'sticky_note',
+      x: worldX - 140,
+      y: worldY - 75,
+      width: 280,
+      height: 150,
+      content: { text: '', color: 'yellow' },
+    });
+  }, [offsetX, offsetY, zoom, addObject]);
 
   // -- Wheel Zoom --
   const handleWheel = useCallback(
@@ -57,11 +114,11 @@ export function Canvas({ children }: { children?: React.ReactNode }) {
     [zoom, setZoom]
   );
 
-  // -- Pan via middle-click or space+click --
+  // -- Pan via middle-click or left-click on empty canvas --
   const handleMouseDown = useCallback(
     (e: React.MouseEvent) => {
-      // Middle mouse button (1) or left button on empty canvas
-      if (e.button === 1 || (e.button === 0 && e.target === containerRef.current)) {
+      // Middle mouse button (1) or left button on the container itself
+      if (e.button === 1 || (e.button === 0 && (e.target === containerRef.current || (e.target as HTMLElement).dataset.canvasBg === 'true'))) {
         e.preventDefault();
         setIsPanning(true);
         setPanStart({ x: e.clientX, y: e.clientY });
@@ -92,11 +149,17 @@ export function Canvas({ children }: { children?: React.ReactNode }) {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.code === 'Space' && !isSpaceHeld) {
-        // Only activate if not typing in an input
         const target = e.target as HTMLElement;
         if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) return;
         e.preventDefault();
         setIsSpaceHeld(true);
+      }
+      // Delete selected object
+      if ((e.key === 'Delete' || e.key === 'Backspace') && selectedObjectId) {
+        const target = e.target as HTMLElement;
+        if (target.isContentEditable || target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') return;
+        const { deleteObject } = useBoardStore.getState();
+        deleteObject(selectedObjectId);
       }
     };
     const handleKeyUp = (e: KeyboardEvent) => {
@@ -111,7 +174,7 @@ export function Canvas({ children }: { children?: React.ReactNode }) {
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
     };
-  }, [isSpaceHeld]);
+  }, [isSpaceHeld, selectedObjectId]);
 
   // Space+click pan
   const handleSpacePanDown = useCallback(
@@ -125,6 +188,28 @@ export function Canvas({ children }: { children?: React.ReactNode }) {
     },
     [isSpaceHeld, offsetX, offsetY]
   );
+
+  // Render board objects
+  const renderObjects = () => {
+    return objects.map((obj) => {
+      if (obj.type === 'sticky_note') {
+        return (
+          <StickyNote
+            key={obj.id}
+            id={obj.id}
+            x={obj.x}
+            y={obj.y}
+            width={obj.width}
+            height={obj.height}
+            content={obj.content as any}
+            zIndex={obj.zIndex}
+            isSelected={selectedObjectId === obj.id}
+          />
+        );
+      }
+      return null;
+    });
+  };
 
   return (
     <div
@@ -143,15 +228,10 @@ export function Canvas({ children }: { children?: React.ReactNode }) {
       {/* Dot Grid Background */}
       <GridBackground offsetX={offsetX} offsetY={offsetY} zoom={zoom} />
 
-      {/* Origin crosshair (subtle reference point) */}
+      {/* Origin crosshair */}
       <div
         className="absolute pointer-events-none"
-        style={{
-          left: offsetX,
-          top: offsetY,
-          width: 0,
-          height: 0,
-        }}
+        style={{ left: offsetX, top: offsetY, width: 0, height: 0 }}
       >
         <div className="absolute w-6 h-px bg-zinc-700/40 -translate-x-1/2" />
         <div className="absolute w-px h-6 bg-zinc-700/40 -translate-y-1/2" />
@@ -167,8 +247,11 @@ export function Canvas({ children }: { children?: React.ReactNode }) {
           left: 0,
         }}
       >
-        {children}
+        {renderObjects()}
       </div>
+
+      {/* Floating Toolbar */}
+      <CanvasToolbar onAddStickyNote={handleAddStickyNote} />
 
       {/* Zoom Indicator */}
       <ZoomIndicator zoom={zoom} onReset={resetView} />

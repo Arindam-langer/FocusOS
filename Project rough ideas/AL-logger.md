@@ -130,6 +130,15 @@
 
 **Remarks:** Small CSS aesthetic tweaks making the volume mixing dials more minimal and native-feeling.
 
+---
+
+## 08-08: Audio Engine UX and Reliability Patches
+
+**How:** Fixed a UX bug where switching between sounds within the same category (e.g., from Pink to Brown noise) would abruptly reset the volume to 80% instead of inheriting the user's previously set volume for that category. Also refactored the Web Audio API engine to use a singleton AudioContext, preventing the browser from hitting its strict hardware context limit (which would crash the audio synthesis engine after 6 toggles).
+
+**Remarks:** Deep architectural fix preventing memory leaks and providing a completely seamless mixing experience.
+
+
 
 
 

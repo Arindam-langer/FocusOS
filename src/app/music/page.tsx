@@ -121,20 +121,36 @@ export default function MusicPage() {
   const [activeSoundsState, setActiveSoundsState] = useState<Record<string, number>>({});
   const [masterVol, setMasterVolState] = useState(0.8);
 
-  const syncActiveState = () => {
+  const syncActiveState = (inheritedVol?: number, inheritedId?: SoundId) => {
     const currentActive = getActiveSounds();
     setActiveSoundsState((prev) => {
       const newState: Record<string, number> = {};
       for (const id of currentActive) {
-        newState[id] = prev[id] || 0.8;
+        if (id === inheritedId && inheritedVol !== undefined) {
+          newState[id] = inheritedVol;
+        } else {
+          newState[id] = prev[id] || 0.8;
+        }
       }
       return newState;
     });
   };
 
   const handleToggleSound = (id: SoundId) => {
-    toggleSound(id, 0.8);
-    syncActiveState();
+    const isAmbient = id === 'rain' || id === 'cafe' || id === 'fireplace';
+    let prevVolume = 0.8;
+    
+    const currentActive = getActiveSounds();
+    for (const activeId of currentActive) {
+      const activeIsAmbient = activeId === 'rain' || activeId === 'cafe' || activeId === 'fireplace';
+      if (activeIsAmbient === isAmbient) {
+        prevVolume = activeSoundsState[activeId] || 0.8;
+        break;
+      }
+    }
+
+    toggleSound(id, prevVolume);
+    syncActiveState(prevVolume, id);
   };
 
   const handlePreset = (presetSounds: { id: SoundId; vol: number }[]) => {

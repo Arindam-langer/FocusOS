@@ -15,17 +15,21 @@ interface SoundState {
 let activeSounds = new Map<SoundId, SoundState>();
 let masterVolume: number = 0.5;
 
-function createAudioContext(): AudioContext | null {
+let globalAudioCtx: AudioContext | null = null;
+
+function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
-  const AudioCtx =
-    window.AudioContext ||
-    (window as unknown as { webkitAudioContext: typeof window.AudioContext }).webkitAudioContext;
-  if (!AudioCtx) return null;
-  const ctx = new AudioCtx();
-  if (ctx.state === 'suspended') {
-    ctx.resume();
+  if (!globalAudioCtx) {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof window.AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return null;
+    globalAudioCtx = new AudioCtx();
   }
-  return ctx;
+  if (globalAudioCtx.state === 'suspended') {
+    globalAudioCtx.resume();
+  }
+  return globalAudioCtx;
 }
 
 function generateNoiseBuffer(ctx: AudioContext, type: NoiseColor): AudioBuffer {
@@ -81,10 +85,9 @@ export function toggleSound(id: SoundId, volume: number = 0.8): boolean {
   // If already playing, stop it
   if (activeSounds.has(id)) {
     const state = activeSounds.get(id)!;
-    if (state.type === 'synth' && state.source && state.ctx) {
+    if (state.type === 'synth' && state.source) {
       try {
         state.source.stop();
-        state.ctx.close();
       } catch (e) {
         // Ignored
       }
@@ -121,7 +124,7 @@ export function toggleSound(id: SoundId, volume: number = 0.8): boolean {
     });
     return true;
   } else {
-    const ctx = createAudioContext();
+    const ctx = getAudioContext();
     if (!ctx) return false;
 
     const buffer = generateNoiseBuffer(ctx, id as NoiseColor);

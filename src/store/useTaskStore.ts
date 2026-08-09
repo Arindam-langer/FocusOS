@@ -33,33 +33,8 @@ interface TaskState {
 export const useTaskStore = create<TaskState>()(
   persist(
     (set) => ({
-      tasks: [
-        {
-          id: '1',
-          title: 'Define system architecture and data models',
-          completed: true,
-          priority: 'high',
-          category: 'Core',
-          createdAt: Date.now() - 3600000 * 4,
-        },
-        {
-          id: '2',
-          title: 'Setup Zustand task manager store with persistence',
-          completed: false,
-          priority: 'high',
-          category: 'Tasks',
-          createdAt: Date.now() - 3600000 * 2,
-        },
-        {
-          id: '3',
-          title: 'Design high contrast minimal UI elements',
-          completed: false,
-          priority: 'medium',
-          category: 'UI',
-          createdAt: Date.now() - 3600000,
-        },
-      ],
-      categories: ['Core', 'Tasks', 'UI', 'General'],
+      tasks: [],
+      categories: ['General'],
       filter: 'all',
       categoryFilter: null,
       sortBy: 'priority-desc',

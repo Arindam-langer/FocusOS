@@ -37,46 +37,50 @@ export const authOptions: NextAuthOptions = {
   callbacks: {
     async jwt({ token, account, user }) {
       if (account && user) {
-        const sql = neon(process.env.DATABASE_URL!);
-        const email = user.email || "";
-        const name = user.name || "";
-        const image = user.image || "";
+        if (account.provider === "google") {
+          const sql = neon(process.env.DATABASE_URL!);
+          const email = user.email || "";
+          const name = user.name || "";
+          const image = user.image || "";
 
-        let dbUsers = await sql`SELECT id FROM users WHERE email = ${email}`;
+          let dbUsers = await sql`SELECT id FROM users WHERE email = ${email}`;
 
-        if (dbUsers.length === 0 && email) {
-          dbUsers = await sql`
-            INSERT INTO users (email, name, image_url) 
-            VALUES (${email}, ${name}, ${image}) 
-            RETURNING id
-          `;
-        }
+          if (dbUsers.length === 0 && email) {
+            dbUsers = await sql`
+              INSERT INTO users (email, name, image_url) 
+              VALUES (${email}, ${name}, ${image}) 
+              RETURNING id
+            `;
+          }
 
-        if (dbUsers.length > 0) {
-          token.dbUserId = dbUsers[0].id;
+          if (dbUsers.length > 0) {
+            token.dbUserId = dbUsers[0].id;
+          }
+          token.isGlobalAuth = true;
         }
 
         if (account.provider === "spotify") {
-          token.accessToken = account.access_token;
-          token.refreshToken = account.refresh_token;
-          token.accessTokenExpires = (account.expires_at ?? 0) * 1000;
+          token.spotifyAccessToken = account.access_token;
+          token.spotifyRefreshToken = account.refresh_token;
+          token.spotifyAccessTokenExpires = (account.expires_at ?? 0) * 1000;
         }
         return token;
       }
 
       // Return previous token if the access token has not expired yet
-      if (token.accessTokenExpires && Date.now() < (token.accessTokenExpires as number)) {
+      if (token.spotifyAccessTokenExpires && Date.now() < (token.spotifyAccessTokenExpires as number)) {
         return token;
       }
 
       // Access token has expired, try to update it
-      if (token.refreshToken) {
+      if (token.spotifyRefreshToken) {
         return refreshAccessToken(token);
       }
       return token;
     },
     async session({ session, token }) {
-      session.accessToken = token.accessToken as string;
+      session.accessToken = token.spotifyAccessToken as string;
+      session.isGlobalAuth = !!token.isGlobalAuth;
       session.error = token.error as string | undefined;
       if (session.user && token.dbUserId) {
         session.user.id = token.dbUserId as string;
@@ -101,7 +105,7 @@ async function refreshAccessToken(token: JWT) {
       },
       body: new URLSearchParams({
         grant_type: "refresh_token",
-        refresh_token: token.refreshToken as string,
+        refresh_token: token.spotifyRefreshToken as string,
       }),
     });
 
@@ -115,7 +119,7 @@ async function refreshAccessToken(token: JWT) {
       ...token,
       accessToken: refreshedTokens.access_token,
       accessTokenExpires: Date.now() + refreshedTokens.expires_in * 1000,
-      refreshToken: refreshedTokens.refresh_token ?? token.refreshToken, // Fall back to old refresh token
+      refreshToken: refreshedTokens.refresh_token ?? token.spotifyRefreshToken, // Fall back to old refresh token
     };
   } catch (error) {
     console.error("Failed to refresh Spotify access token", error);

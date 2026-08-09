@@ -62,6 +62,10 @@ export async function PUT(request: Request, { params }: RouteParams) {
     if (!title?.trim()) {
       return NextResponse.json({ error: "Title is required" }, { status: 400 });
     }
+    
+    if (title.length > 500) {
+      return NextResponse.json({ error: "Title is too long (max 500 characters)" }, { status: 400 });
+    }
 
     const sql = neon(process.env.DATABASE_URL!);
     const updated = await sql`

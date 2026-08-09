@@ -26,29 +26,30 @@ export async function PUT(request: Request, { params }: RouteParams) {
       return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
     }
 
+    if (objects.length > 500) {
+      return NextResponse.json({ error: "Too many objects. Maximum allowed is 500." }, { status: 400 });
+    }
+
     const sql = neon(process.env.DATABASE_URL!);
 
-    // Run as a pseudo-transaction by doing a bulk delete then bulk insert
-    // Since Neon serverless doesn't support interactive transactions over HTTP easily without pooling,
-    // we do it this way for MVP speed.
+    const boardCheck = await sql`
+      SELECT id FROM boards WHERE id = ${id} AND user_id = ${session.user.id}
+    `;
+    if (boardCheck.length === 0) {
+      return NextResponse.json({ error: "Board not found or unauthorized" }, { status: 404 });
+    }
 
-    await sql`
+    const deleteQuery = sql`
       DELETE FROM board_objects 
       WHERE board_id = ${id} AND user_id = ${session.user.id}
     `;
 
-    if (objects.length > 0) {
-      // Using the helper to batch insert
-      // In @neondatabase/serverless, dynamic multiple inserts require UNNEST or specific array formatting
-      // Easiest is to map promises if array is small, but for performance:
-      
-      const insertPromises = objects.map(o => sql`
-        INSERT INTO board_objects (id, board_id, user_id, type, x, y, width, height, content, z_index)
-        VALUES (${o.id}, ${id}, ${session.user!.id}, ${o.type}, ${o.x}, ${o.y}, ${o.width}, ${o.height}, ${JSON.stringify(o.content)}::jsonb, ${o.zIndex})
-      `);
-      
-      await Promise.all(insertPromises);
-    }
+    const insertQueries = objects.map(o => sql`
+      INSERT INTO board_objects (id, board_id, user_id, type, x, y, width, height, content, z_index)
+      VALUES (${o.id}, ${id}, ${session.user!.id}, ${o.type}, ${o.x}, ${o.y}, ${o.width}, ${o.height}, ${JSON.stringify(o.content)}::jsonb, ${o.zIndex})
+    `);
+
+    await sql.transaction([deleteQuery, ...insertQueries]);
 
     return NextResponse.json({ success: true, savedCount: objects.length });
   } catch (error) {

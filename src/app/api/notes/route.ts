@@ -33,6 +33,10 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
     const title = body.title?.trim() || "Untitled Note";
+    
+    if (title.length > 500) {
+      return NextResponse.json({ error: "Title is too long (max 500 characters)" }, { status: 400 });
+    }
 
     const sql = neon(process.env.DATABASE_URL!);
     const newNote = await sql`

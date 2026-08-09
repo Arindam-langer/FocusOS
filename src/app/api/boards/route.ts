@@ -36,6 +36,10 @@ export async function POST(request: Request) {
     const body = await request.json();
     const title = body.title?.trim() || "Untitled Board";
 
+    if (title.length > 500) {
+      return NextResponse.json({ error: "Title is too long (max 500 characters)" }, { status: 400 });
+    }
+
     const sql = neon(process.env.DATABASE_URL!);
     const newBoard = await sql`
       INSERT INTO boards (user_id, title)

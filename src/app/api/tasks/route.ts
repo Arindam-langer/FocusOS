@@ -34,6 +34,10 @@ export async function POST(request: Request) {
     const { title, category, status = 'todo', priority = 'medium' } = body;
     
     if (!title) return NextResponse.json({ error: "Title is required" }, { status: 400 });
+    if (title.length > 500) return NextResponse.json({ error: "Title is too long (max 500)" }, { status: 400 });
+    if (category && category.length > 100) return NextResponse.json({ error: "Category is too long (max 100)" }, { status: 400 });
+    if (status.length > 50) return NextResponse.json({ error: "Status is too long" }, { status: 400 });
+    if (priority.length > 50) return NextResponse.json({ error: "Priority is too long" }, { status: 400 });
 
     const sql = neon(process.env.DATABASE_URL!);
     const newTask = await sql`
@@ -58,6 +62,10 @@ export async function PUT(request: Request) {
     const { id, title, category, status, priority } = body;
     
     if (!id) return NextResponse.json({ error: "Task ID is required" }, { status: 400 });
+    if (title && title.length > 500) return NextResponse.json({ error: "Title is too long (max 500)" }, { status: 400 });
+    if (category && category.length > 100) return NextResponse.json({ error: "Category is too long (max 100)" }, { status: 400 });
+    if (status && status.length > 50) return NextResponse.json({ error: "Status is too long" }, { status: 400 });
+    if (priority && priority.length > 50) return NextResponse.json({ error: "Priority is too long" }, { status: 400 });
 
     const sql = neon(process.env.DATABASE_URL!);
     // Using explicit parameter mapping to safely handle potential undefined values

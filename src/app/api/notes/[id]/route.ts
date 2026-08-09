@@ -37,6 +37,15 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
 
   try {
     const body = await request.json();
+    
+    if (body.title && body.title.length > 500) {
+      return NextResponse.json({ error: "Title is too long (max 500 characters)" }, { status: 400 });
+    }
+    
+    if (body.content && body.content.length > 100000) {
+      return NextResponse.json({ error: "Content is too large (max 100,000 characters)" }, { status: 400 });
+    }
+
     const sql = neon(process.env.DATABASE_URL!);
 
     let updatedNote;

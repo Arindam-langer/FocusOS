@@ -23,6 +23,7 @@ export default function NotesPage() {
   const [isPreview, setIsPreview] = useState(false);
   const [localTitle, setLocalTitle] = useState('');
   const [localContent, setLocalContent] = useState('');
+  const [syncId, setSyncId] = useState<string | null>(null);
 
   // Fetch all notes on mount
   useEffect(() => {
@@ -32,17 +33,15 @@ export default function NotesPage() {
   // Sync local state when active note changes
   useEffect(() => {
     if (activeNote) {
-      setTimeout(() => {
-        setLocalTitle(activeNote.title);
-        setLocalContent(activeNote.content);
-      }, 0);
+      setLocalTitle(activeNote.title || '');
+      setLocalContent(activeNote.content || '');
+      setSyncId(activeNote.id);
     } else {
-      setTimeout(() => {
-        setLocalTitle('');
-        setLocalContent('');
-      }, 0);
+      setLocalTitle('');
+      setLocalContent('');
+      setSyncId(null);
     }
-  }, [activeNote]);
+  }, [activeNote?.id]);
 
   // Debounce save for content and title changes
   useEffect(() => {
@@ -206,13 +205,13 @@ export default function NotesPage() {
                       {localContent || '*No content*'}
                     </ReactMarkdown>
                   </div>
-                ) : (
+                ) : syncId === activeNote.id ? (
                   <TiptapEditor
                     key={activeNote.id}
                     content={localContent}
                     onChange={setLocalContent}
                   />
-                )}
+                ) : null}
               </div>
             </div>
           </>

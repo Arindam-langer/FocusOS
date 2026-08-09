@@ -26,7 +26,7 @@ export async function PUT(request: Request) {
     });
 
     if (!response.ok && response.status !== 204) {
-      let errorData: any = {};
+      let errorData: Record<string, unknown> = {};
       try {
         const text = await response.text();
         errorData = text ? JSON.parse(text) : {};

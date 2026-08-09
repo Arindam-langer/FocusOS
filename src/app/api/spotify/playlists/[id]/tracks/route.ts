@@ -28,7 +28,7 @@ export async function GET(
     );
 
     if (!response.ok) {
-      let errorData: any = {};
+      let errorData: Record<string, unknown> = {};
       try {
         const text = await response.text();
         errorData = text ? JSON.parse(text) : {};

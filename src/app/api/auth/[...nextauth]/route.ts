@@ -1,4 +1,5 @@
 import NextAuth, { NextAuthOptions } from "next-auth";
+import { JWT } from "next-auth/jwt";
 import SpotifyProvider from "next-auth/providers/spotify";
 import GoogleProvider from "next-auth/providers/google";
 import { neon } from "@neondatabase/serverless";
@@ -86,7 +87,7 @@ export const authOptions: NextAuthOptions = {
   secret: process.env.NEXTAUTH_SECRET,
 };
 
-async function refreshAccessToken(token: any) {
+async function refreshAccessToken(token: JWT) {
   try {
     const clientId = process.env.NEXT_PUBLIC_SPOTIFY_CLIENT_ID || "";
     const clientSecret = process.env.SPOTIFY_CLIENT_SECRET || "";

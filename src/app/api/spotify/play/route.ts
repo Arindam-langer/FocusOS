@@ -16,7 +16,7 @@ export async function PUT(request: Request) {
       ? `https://api.spotify.com/v1/me/player/play?device_id=${device_id}`
       : "https://api.spotify.com/v1/me/player/play";
 
-    const bodyPayload: any = {};
+    const bodyPayload: Record<string, unknown> = {};
     if (context_uri) bodyPayload.context_uri = context_uri;
     if (uris && uris.length > 0) bodyPayload.uris = uris;
 
@@ -30,7 +30,7 @@ export async function PUT(request: Request) {
     });
 
     if (!response.ok && response.status !== 204) {
-      let errorData: any = {};
+      let errorData: Record<string, unknown> = {};
       try {
         const text = await response.text();
         errorData = text ? JSON.parse(text) : {};

@@ -14,7 +14,7 @@ interface PlaylistTracksProps {
 export function PlaylistTracks({ playlistId, playlistName, onBack }: PlaylistTracksProps) {
   const { playTrack } = useSpotifyPlayer();
   const { currentTrack } = useSpotifyStore();
-  const [tracks, setTracks] = useState<any[]>([]);
+  const [tracks, setTracks] = useState<Spotify.Track[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -22,7 +22,7 @@ export function PlaylistTracks({ playlistId, playlistName, onBack }: PlaylistTra
       .then((res) => res.json())
       .then((data) => {
         if (data.items) {
-          setTracks(data.items.map((item: any) => item.track).filter((t: any) => t && t.is_playable !== false));
+          setTracks(data.items.map((item: { track: Spotify.Track }) => item.track).filter((t: Spotify.Track) => t && t.is_playable !== false));
         }
       })
       .catch((err) => console.error("Failed to load tracks", err))
@@ -80,7 +80,7 @@ export function PlaylistTracks({ playlistId, playlistName, onBack }: PlaylistTra
                     {track.name}
                   </p>
                   <p className="text-[10px] text-zinc-500 truncate">
-                    {track.artists?.map((a: any) => a.name).join(", ")}
+                    {track.artists?.map((a: Spotify.Artist) => a.name).join(", ")}
                   </p>
                 </div>
               </div>

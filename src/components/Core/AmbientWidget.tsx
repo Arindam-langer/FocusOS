@@ -19,7 +19,7 @@ export function AmbientWidget() {
   const [activeSounds, setActiveSounds] = useState<SoundId[]>([]);
   const [masterVol, setMasterVol] = useState<number>(0.5);
   const [isPaused, setIsPaused] = useState<boolean>(false);
-  const [volumes, setVolumes] = useState<Record<SoundId, number>>({} as any);
+  const [volumes, setVolumes] = useState<Record<SoundId, number>>({} as Record<SoundId, number>);
 
   useEffect(() => {
     const updateState = () => {

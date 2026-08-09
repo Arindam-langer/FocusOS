@@ -201,7 +201,7 @@ export function Canvas() {
             y={obj.y}
             width={obj.width}
             height={obj.height}
-            content={obj.content as any}
+            content={obj.content as string}
             zIndex={obj.zIndex}
             isSelected={selectedObjectId === obj.id}
           />

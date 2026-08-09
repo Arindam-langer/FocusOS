@@ -33,7 +33,7 @@ export default function BoardPage({ params }: { params: Promise<{ id: string }> 
             setBoardTitle(data.title);
 
             // Map DB objects to store format
-            const mappedObjects = (data.objects || []).map((o: any) => ({
+            const mappedObjects = (data.objects || []).map((o: { id: string, type: string, x: number, y: number, width: number, height: number, content: string, z_index: number }) => ({
               id: o.id,
               type: o.type,
               x: o.x,

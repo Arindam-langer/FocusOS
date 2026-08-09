@@ -161,7 +161,7 @@ export const useTaskStore = create<TaskState>()(
           const res = await fetch('/api/tasks');
           if (res.ok) {
             const dbTasks = await res.json();
-            const mappedTasks = dbTasks.map((t: any) => ({
+            const mappedTasks = dbTasks.map((t: { id: string; title: string; status: string; priority: string; category: string; created_at: string }) => ({
               id: t.id,
               title: t.title,
               completed: t.status === 'done',
@@ -170,7 +170,7 @@ export const useTaskStore = create<TaskState>()(
               createdAt: new Date(t.created_at).getTime()
             }));
             
-            const newCategories = Array.from(new Set(mappedTasks.map((t: any) => t.category))) as string[];
+            const newCategories = Array.from(new Set(mappedTasks.map((t: Task) => t.category))) as string[];
             
             set((state) => {
               const mergedCategories = Array.from(new Set([...state.categories, ...newCategories]));

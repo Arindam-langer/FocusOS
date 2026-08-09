@@ -25,7 +25,7 @@ declare namespace Spotify {
   interface PlaybackState {
     context: {
       uri: string;
-      metadata: Record<string, any>;
+      metadata: Record<string, unknown>;
     };
     paused: boolean;
     duration: number;
@@ -52,8 +52,8 @@ declare namespace Spotify {
     addListener(event: "ready", cb: (data: { device_id: string }) => void): void;
     addListener(event: "not_ready", cb: (data: { device_id: string }) => void): void;
     addListener(event: "player_state_changed", cb: (state: PlaybackState | null) => void): void;
-    addListener(event: string, cb: (data: any) => void): void;
-    removeListener(event: string, cb?: (data: any) => void): void;
+    addListener(event: string, cb: (data: unknown) => void): void;
+    removeListener(event: string, cb?: (data: unknown) => void): void;
     getCurrentState(): Promise<PlaybackState | null>;
     setVolume(volume: number): Promise<void>;
     pause(): Promise<void>;

@@ -38,22 +38,6 @@ export async function PUT(request: Request, { params }: RouteParams) {
     `;
 
     if (objects.length > 0) {
-      // Prepare values for bulk insert. We stringify the JSON content.
-      // Format for Postgres jsonb is string.
-      
-      const values = objects.map(o => [
-        o.id,
-        id, // board_id
-        session.user!.id,
-        o.type,
-        o.x,
-        o.y,
-        o.width,
-        o.height,
-        JSON.stringify(o.content),
-        o.zIndex
-      ]);
-
       // Using the helper to batch insert
       // In @neondatabase/serverless, dynamic multiple inserts require UNNEST or specific array formatting
       // Easiest is to map promises if array is small, but for performance:

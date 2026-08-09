@@ -74,7 +74,7 @@ interface BoardState {
 
 const MIN_ZOOM = 0.1;
 const MAX_ZOOM = 5;
-const ZOOM_SENSITIVITY = 0.001;
+
 
 export const useBoardStore = create<BoardState>()((set, get) => ({
   offsetX: 0,

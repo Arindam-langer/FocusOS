@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNoteStore } from '@/store/useNoteStore';
 import { Plus, Trash2, Edit3, Eye, FileText, Download } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
@@ -18,7 +18,6 @@ export default function NotesPage() {
     createNote,
     updateNote,
     deleteNote,
-    setActiveNote,
   } = useNoteStore();
 
   const [isPreview, setIsPreview] = useState(false);

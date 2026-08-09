@@ -51,7 +51,7 @@ export function StickyNote({ id, x, y, width, height, content, zIndex, isSelecte
       bringToFront(id);
       setIsDragging(true);
 
-      const zoom = useBoardStore.getState().zoom;
+
       setDragStart({ x: e.clientX, y: e.clientY });
       setObjStart({ x, y });
     },

@@ -10,7 +10,7 @@ import { useSession } from 'next-auth/react';
 import { Maximize2, Minimize2 } from 'lucide-react';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
-  const { isZenMode, toggleZenMode, setZenMode } = useCoreStore();
+  const { isZenMode, setZenMode } = useCoreStore();
   const { status } = useSession();
   const { fetchTasks } = useTaskStore();
 
@@ -37,7 +37,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         if (document.documentElement.requestFullscreen) {
           await document.documentElement.requestFullscreen();
         }
-      } catch (e) {
+      } catch {
         // Fallback if browser blocks fullscreen
       }
       setZenMode(true);
@@ -46,7 +46,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         if (document.fullscreenElement && document.exitFullscreen) {
           await document.exitFullscreen();
         }
-      } catch (e) {
+      } catch {
         // Fallback
       }
       setZenMode(false);

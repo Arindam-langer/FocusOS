@@ -30,12 +30,6 @@ interface TaskState {
   fetchTasks: () => Promise<void>;
 }
 
-const priorityWeight: Record<TaskPriority, number> = {
-  high: 3,
-  medium: 2,
-  low: 1,
-};
-
 export const useTaskStore = create<TaskState>()(
   persist(
     (set) => ({

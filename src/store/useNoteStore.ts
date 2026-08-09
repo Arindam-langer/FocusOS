@@ -21,7 +21,7 @@ interface NoteState {
   setActiveNote: (note: Note | null) => void;
 }
 
-export const useNoteStore = create<NoteState>()((set, get) => ({
+export const useNoteStore = create<NoteState>()((set) => ({
   notes: [],
   activeNote: null,
   isLoading: false,

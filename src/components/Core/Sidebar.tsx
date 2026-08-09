@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useSession, signIn, signOut } from 'next-auth/react';
+import { useSession, signOut } from 'next-auth/react';
 import { AuthModal } from '@/components/Core/AuthModal';
 import { LogOut, User } from 'lucide-react';
 import {
@@ -128,6 +128,7 @@ export function Sidebar() {
                 title="Account"
               >
                 {session.user?.image ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
                   <img src={session.user.image} alt="Profile" className="w-5 h-5 rounded-full border border-zinc-700 group-hover:border-zinc-500 transition-colors shrink-0" />
                 ) : (
                   <User className="w-5 h-5 shrink-0" />

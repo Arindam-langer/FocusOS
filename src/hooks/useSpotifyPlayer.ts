@@ -9,7 +9,6 @@ export function useSpotifyPlayer() {
   const {
     player,
     setPlayer,
-    deviceId,
     setDeviceId,
     setIsPlaying,
     setCurrentTrack,

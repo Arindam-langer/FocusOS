@@ -31,7 +31,7 @@ export function TiptapEditor({ content, onChange }: TiptapEditorProps) {
     },
     onUpdate: ({ editor }) => {
       // Get the markdown representation of the current editor state
-      const markdown = (editor.storage as Record<string, { getMarkdown: () => string }>).markdown.getMarkdown();
+      const markdown = (editor.storage as unknown as Record<string, { getMarkdown: () => string }>).markdown.getMarkdown();
       onChange(markdown);
     },
   });

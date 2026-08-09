@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Bell, Music2, PanelRightClose, PanelRightOpen } from 'lucide-react';
+import { Bell, PanelRightClose, PanelRightOpen } from 'lucide-react';
 import { PomodoroWidget } from '@/components/Core/PomodoroWidget';
 import { AmbientWidget } from '@/components/Core/AmbientWidget';
 import { useCoreStore } from '@/store/useCoreStore';

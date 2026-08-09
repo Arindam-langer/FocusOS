@@ -30,7 +30,7 @@ export function playAlarmSound(volume: number = 1): void {
         alarmAudio = altAudio;
       });
     }
-  } catch (err) {
+  } catch {
     playSynthBeep();
   }
 }
@@ -51,7 +51,7 @@ function playSynthBeep(): void {
     gain.connect(ctx.destination);
     osc.start();
     osc.stop(ctx.currentTime + 2);
-  } catch (e) {
+  } catch {
     // Synth fallback error handling
   }
 }
@@ -75,7 +75,7 @@ export function toggleWhiteNoise(): boolean {
     try {
       whiteNoiseSource?.stop();
       whiteNoiseContext.close();
-    } catch (e) {
+    } catch {
       // AudioContext stop error handling
     }
     whiteNoiseContext = null;
@@ -116,7 +116,7 @@ export function toggleWhiteNoise(): boolean {
     whiteNoiseSource = source;
     isWhiteNoiseActive = true;
     return true;
-  } catch (err) {
+  } catch {
     isWhiteNoiseActive = false;
     return false;
   }

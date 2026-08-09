@@ -26,6 +26,7 @@ export function SpotifyPlaylists() {
             >
               <div className="flex items-center space-x-3 overflow-hidden">
                 {playlist.images?.[0]?.url ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
                   <img
                     src={playlist.images[0].url}
                     alt={playlist.name}

@@ -52,6 +52,7 @@ export function SpotifyPlayerControls() {
       <div className="flex items-center justify-between pb-4 border-b border-zinc-800/60">
         <div className="flex items-center space-x-3">
           {session?.user?.image ? (
+            /* eslint-disable-next-line @next/next/no-img-element */
             <img
               src={session.user.image}
               alt="Spotify Avatar"
@@ -82,6 +83,7 @@ export function SpotifyPlayerControls() {
         {currentTrack ? (
           <>
             {currentTrack.album.images[0]?.url && (
+              /* eslint-disable-next-line @next/next/no-img-element */
               <img
                 src={currentTrack.album.images[0].url}
                 alt={currentTrack.name}

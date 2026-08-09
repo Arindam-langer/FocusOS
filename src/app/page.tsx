@@ -15,7 +15,7 @@ interface Board {
 }
 
 export default function DashboardPage() {
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const router = useRouter();
 
   // Tasks
@@ -158,7 +158,7 @@ export default function DashboardPage() {
                 <div className="flex items-center justify-between">
                   <h2 className="text-lg font-semibold text-zinc-100 flex items-center">
                     <Check className="w-5 h-5 mr-2 text-zinc-400" />
-                    Today's Focus
+                    Today&apos;s Focus
                   </h2>
                   <Link href="/tasks" className="text-xs text-zinc-400 hover:text-zinc-100 transition-colors">
                     View all

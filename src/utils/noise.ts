@@ -12,7 +12,7 @@ interface SoundState {
   audioElement?: HTMLAudioElement;
 }
 
-let activeSounds = new Map<SoundId, SoundState>();
+const activeSounds = new Map<SoundId, SoundState>();
 let masterVolume: number = 0.5;
 
 type Listener = () => void;
@@ -100,7 +100,7 @@ export function toggleSound(id: SoundId, volume: number = 0.8): boolean {
     if (state.type === 'synth' && state.source) {
       try {
         state.source.stop();
-      } catch (e) {
+      } catch {
         // Ignored
       }
     } else if (state.type === 'audio' && state.audioElement) {

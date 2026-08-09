@@ -61,6 +61,7 @@ export function PlaylistTracks({ playlistId, playlistName, onBack }: PlaylistTra
             >
               <div className="flex items-center space-x-3 overflow-hidden">
                 {track.album?.images?.[0]?.url ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
                   <img
                     src={track.album.images[0].url}
                     alt={track.name}

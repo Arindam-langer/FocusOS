@@ -6,7 +6,11 @@ import '@excalidraw/excalidraw/index.css';
 export default function ExcalidrawWrapper() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
-  const [excalidrawAPI, setExcalidrawAPI] = useState<unknown>(null);
+  const [excalidrawAPI, setExcalidrawAPI] = useState<{
+    getSceneElements: () => unknown[];
+    getAppState: () => Record<string, unknown>;
+    getFiles: () => Record<string, unknown>;
+  } | null>(null);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -55,7 +59,11 @@ export default function ExcalidrawWrapper() {
         <>
           <Excalidraw 
             theme="dark" 
-            excalidrawAPI={(api: unknown) => setExcalidrawAPI(api)} 
+            excalidrawAPI={(api: unknown) => setExcalidrawAPI(api as {
+              getSceneElements: () => unknown[];
+              getAppState: () => Record<string, unknown>;
+              getFiles: () => Record<string, unknown>;
+            })} 
           />
           <button
             onClick={handleSavePng}

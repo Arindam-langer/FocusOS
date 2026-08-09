@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState, useCallback, useEffect } from 'react';
-import { useBoardStore } from '@/store/useBoardStore';
+import { useBoardStore, StickyNoteContent } from '@/store/useBoardStore';
 import { StickyNote } from '@/components/Board/StickyNote';
 import { StickyNoteIcon } from 'lucide-react';
 
@@ -201,7 +201,7 @@ export function Canvas() {
             y={obj.y}
             width={obj.width}
             height={obj.height}
-            content={obj.content as string}
+            content={obj.content as StickyNoteContent}
             zIndex={obj.zIndex}
             isSelected={selectedObjectId === obj.id}
           />

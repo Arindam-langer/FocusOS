@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
-import { useSession } from "next-auth/react";
+import { useSpotifyAuth } from "@/store/useSpotifyAuth";
 import { useSpotifyStore } from "@/store/useSpotifyStore";
 
 export function useSpotifyPlayer() {
-  const { data: session, status } = useSession();
+  const { isAuthenticated, accessToken } = useSpotifyAuth();
   const {
     player,
     setPlayer,
@@ -20,7 +20,7 @@ export function useSpotifyPlayer() {
   } = useSpotifyStore();
 
   useEffect(() => {
-    if (status !== "authenticated" || !session?.accessToken) return;
+    if (!isAuthenticated || !accessToken) return;
 
     // Fetch user playlists initially
     fetch("/api/spotify/playlists?offset=0")
@@ -37,7 +37,17 @@ export function useSpotifyPlayer() {
 
       const newPlayer = new window.Spotify.Player({
         name: "FocusOS Web Player",
-        getOAuthToken: (cb: (token: string) => void) => cb(session.accessToken as string),
+        getOAuthToken: (cb: (token: string) => void) => {
+          // Always fetch the latest token from our session endpoint
+          fetch("/api/spotify/auth/session")
+            .then((res) => res.json())
+            .then((data) => {
+              if (data.authenticated && data.accessToken) {
+                cb(data.accessToken);
+              }
+            })
+            .catch(() => cb(accessToken));
+        },
         volume: 0.5,
       });
 
@@ -90,7 +100,7 @@ export function useSpotifyPlayer() {
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status, session?.accessToken]);
+  }, [isAuthenticated, accessToken]);
 
   const togglePlay = async () => {
     if (!player) return;

@@ -1,13 +1,13 @@
 "use client";
 
 import React from "react";
-import { useSession, signOut } from "next-auth/react";
+import { useSpotifyAuth } from "@/store/useSpotifyAuth";
 import { Play, Pause, SkipBack, SkipForward, Volume2, LogOut } from "lucide-react";
 import { useSpotifyStore } from "@/store/useSpotifyStore";
 import { useSpotifyPlayer } from "@/hooks/useSpotifyPlayer";
 
 export function SpotifyPlayerControls() {
-  const { data: session } = useSession();
+  const { user, logout } = useSpotifyAuth();
   const { isPlaying, currentTrack, volume, isReady, progressMs, durationMs } = useSpotifyStore();
   const { togglePlay, nextTrack, previousTrack, changeVolume, seek } = useSpotifyPlayer();
 
@@ -51,28 +51,28 @@ export function SpotifyPlayerControls() {
       {/* Account Info Header */}
       <div className="flex items-center justify-between pb-4 border-b border-zinc-800/60">
         <div className="flex items-center space-x-3">
-          {session?.user?.image ? (
+          {user?.image ? (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
-              src={session.user.image}
+              src={user.image}
               alt="Spotify Avatar"
               className="w-8 h-8 rounded-full border border-zinc-700"
             />
           ) : (
             <div className="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold">
-              {session?.user?.name?.[0] ?? "S"}
+              {user?.name?.[0] ?? "S"}
             </div>
           )}
           <div>
-            <p className="text-xs font-medium text-zinc-200">{session?.user?.name}</p>
+            <p className="text-xs font-medium text-zinc-200">{user?.name}</p>
             <p className="text-[10px] text-emerald-400 font-mono">Spotify Premium Connected</p>
           </div>
         </div>
 
         <button
-          onClick={() => signOut()}
+          onClick={logout}
           className="p-1.5 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 rounded-lg transition-colors cursor-pointer"
-          title="Sign out"
+          title="Disconnect Spotify"
         >
           <LogOut className="w-4 h-4" />
         </button>

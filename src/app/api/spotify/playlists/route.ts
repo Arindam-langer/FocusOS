@@ -1,12 +1,11 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { getSpotifyToken } from "@/lib/spotify";
 
 export async function GET(request: Request) {
-  const session = await getServerSession(authOptions);
+  const accessToken = await getSpotifyToken();
 
-  if (!session || !session.accessToken) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!accessToken) {
+    return NextResponse.json({ error: "Spotify not connected" }, { status: 401 });
   }
 
   const { searchParams } = new URL(request.url);
@@ -15,7 +14,7 @@ export async function GET(request: Request) {
   try {
     const response = await fetch(`https://api.spotify.com/v1/me/playlists?limit=20&offset=${offset}`, {
       headers: {
-        Authorization: `Bearer ${session.accessToken}`,
+        Authorization: `Bearer ${accessToken}`,
       },
     });
 

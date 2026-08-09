@@ -1,12 +1,11 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { getSpotifyToken } from "@/lib/spotify";
 
 export async function PUT(request: Request) {
-  const session = await getServerSession(authOptions);
+  const accessToken = await getSpotifyToken();
 
-  if (!session || !session.accessToken) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!accessToken) {
+    return NextResponse.json({ error: "Spotify not connected" }, { status: 401 });
   }
 
   try {
@@ -23,7 +22,7 @@ export async function PUT(request: Request) {
     const response = await fetch(url, {
       method: "PUT",
       headers: {
-        Authorization: `Bearer ${session.accessToken}`,
+        Authorization: `Bearer ${accessToken}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify(bodyPayload),

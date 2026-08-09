@@ -1,13 +1,12 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { getSpotifyToken } from "@/lib/spotify";
 
 export async function GET() {
-  const session = await getServerSession(authOptions);
+  const accessToken = await getSpotifyToken();
 
-  if (!session || !session.accessToken) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!accessToken) {
+    return NextResponse.json({ error: "Spotify not connected" }, { status: 401 });
   }
 
-  return NextResponse.json({ accessToken: session.accessToken });
+  return NextResponse.json({ accessToken });
 }

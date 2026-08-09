@@ -6,7 +6,7 @@ const ipRequestCounts = new Map<string, { count: number; resetTime: number }>();
 const WINDOW_MS = 60 * 1000;
 const MAX_REQUESTS_PER_WINDOW = 120;
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   if (request.nextUrl.pathname.startsWith("/api")) {
     const ip = request.headers.get("x-forwarded-for")?.split(",")[0] || "127.0.0.1";
     const now = Date.now();

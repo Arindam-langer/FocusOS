@@ -64,16 +64,10 @@ export default function DashboardPage() {
           </div>
         </header>
 
-        {status === 'unauthenticated' && (
-          <div className="border border-dashed border-zinc-800 rounded-xl p-8 text-center text-zinc-500">
-            Please log in from the sidebar to view your workspace data.
-          </div>
-        )}
-
-        {status === 'authenticated' && (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            
-            {/* Left Column: Boards & Notes */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          {/* Left Column: Boards & Notes */}
+          {status === 'authenticated' ? (
             <div className="lg:col-span-2 space-y-6">
               
               {/* Mind Dumps Section */}
@@ -150,9 +144,15 @@ export default function DashboardPage() {
                   )}
                 </div>
               </section>
-            </div>
+              </div>
+            ) : (
+              <div className="lg:col-span-2 border border-dashed border-zinc-800 rounded-xl p-8 text-center text-zinc-500 flex flex-col items-center justify-center space-y-3">
+                <FileText className="w-8 h-8 text-zinc-700" />
+                <p>Please log in from the sidebar to view your cloud notes and mind dumps.</p>
+              </div>
+            )}
 
-            {/* Right Column: Tasks */}
+            {/* Right Column: Tasks (Always visible) */}
             <div className="space-y-6">
               <section className="space-y-4">
                 <div className="flex items-center justify-between">
@@ -201,7 +201,6 @@ export default function DashboardPage() {
             </div>
 
           </div>
-        )}
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { useSession } from 'next-auth/react';
 import { useNoteStore } from '@/store/useNoteStore';
 import { Plus, Trash2, Edit3, Eye, FileText, Download } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
@@ -8,6 +9,7 @@ import remarkGfm from 'remark-gfm';
 import { TiptapEditor } from '@/components/Notes/TiptapEditor';
 
 export default function NotesPage() {
+  const { status } = useSession();
   const {
     notes,
     activeNote,
@@ -119,11 +121,10 @@ export default function NotesPage() {
               <div
                 key={note.id}
                 onClick={() => handleSelect(note.id)}
-                className={`group flex items-center justify-between p-3 rounded-lg cursor-pointer transition-colors ${
-                  activeNote?.id === note.id
+                className={`group flex items-center justify-between p-3 rounded-lg cursor-pointer transition-colors ${activeNote?.id === note.id
                     ? 'bg-zinc-800/80 text-zinc-100'
                     : 'text-zinc-400 hover:bg-zinc-800/40 hover:text-zinc-300'
-                }`}
+                  }`}
               >
                 <div className="truncate flex-1 pr-2">
                   <div className="text-sm font-medium truncate">{note.title || 'Untitled'}</div>
@@ -133,9 +134,8 @@ export default function NotesPage() {
                 </div>
                 <button
                   onClick={(e) => handleDelete(note.id, e)}
-                  className={`p-1.5 rounded-md text-zinc-500 hover:text-red-400 hover:bg-red-400/10 transition-colors opacity-0 group-hover:opacity-100 ${
-                    activeNote?.id === note.id ? 'opacity-100' : ''
-                  }`}
+                  className={`p-1.5 rounded-md text-zinc-500 hover:text-red-400 hover:bg-red-400/10 transition-colors opacity-0 group-hover:opacity-100 ${activeNote?.id === note.id ? 'opacity-100' : ''
+                    }`}
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -147,6 +147,13 @@ export default function NotesPage() {
 
       {/* Main Content - Editor */}
       <div className="flex-1 flex flex-col h-full bg-[#0a0a0c]">
+        {status === 'unauthenticated' && (
+          <div className="bg-amber-500/10 border-b border-amber-500/20 px-4 py-2 flex items-center justify-center">
+            <p className="text-xs text-amber-400 font-medium text-center">
+              You are using a temporary local note. Please sign in to create multiple notes and save them securely for the next time.
+            </p>
+          </div>
+        )}
         {activeNote ? (
           <>
             {/* Editor Toolbar */}
@@ -160,7 +167,7 @@ export default function NotesPage() {
               />
               <div className="flex items-center space-x-4">
                 {isSaving && <span className="text-xs text-zinc-500">Saving...</span>}
-                
+
                 <button
                   onClick={handleExport}
                   className="flex items-center space-x-1 p-1.5 rounded-md text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 transition-colors"
@@ -172,22 +179,20 @@ export default function NotesPage() {
                 <div className="flex items-center bg-[#18181b] rounded-lg p-1 border border-[#27272a]">
                   <button
                     onClick={() => setIsPreview(false)}
-                    className={`flex items-center space-x-1 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                      !isPreview
+                    className={`flex items-center space-x-1 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${!isPreview
                         ? 'bg-zinc-800 text-zinc-100 shadow-sm'
                         : 'text-zinc-400 hover:text-zinc-200'
-                    }`}
+                      }`}
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                     <span>Edit</span>
                   </button>
                   <button
                     onClick={() => setIsPreview(true)}
-                    className={`flex items-center space-x-1 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                      isPreview
+                    className={`flex items-center space-x-1 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${isPreview
                         ? 'bg-zinc-800 text-zinc-100 shadow-sm'
                         : 'text-zinc-400 hover:text-zinc-200'
-                    }`}
+                      }`}
                   >
                     <Eye className="w-3.5 h-3.5" />
                     <span>Preview</span>

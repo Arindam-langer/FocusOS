@@ -46,7 +46,27 @@ export function AmbientWidget() {
   }, []);
 
   if (activeSounds.length === 0) {
-    return null; // Don't render widget if nothing is playing
+    return (
+      <div className="bg-[#0f0f12] border border-[#27272a] rounded-xl p-4 space-y-4 hover:border-zinc-700 transition-colors group">
+        <div className="flex items-center justify-between text-zinc-100">
+          <div className="flex items-center space-x-2">
+            <Activity className="w-4 h-4 text-zinc-500" />
+            <span className="text-sm font-medium">Ambient Mix</span>
+          </div>
+          <button 
+            onClick={() => {
+              toggleSound('white', 0.5);
+              toggleSound('rain', 0.5);
+            }}
+            className="text-zinc-500 hover:text-amber-400 transition-colors p-1 rounded-md hover:bg-zinc-800/50"
+            title="Start Default Mix (White Noise + Rain)"
+          >
+            <Play className="w-4 h-4 fill-current" />
+          </button>
+        </div>
+        <p className="text-xs text-zinc-500 pb-1">Click play to start default White Noise & Rain mix.</p>
+      </div>
+    );
   }
 
   const getLabel = (id: SoundId) => {
@@ -90,12 +110,29 @@ export function AmbientWidget() {
           <div key={id} className="flex flex-col space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs text-zinc-400 font-medium">{getLabel(id)}</span>
-              <button 
-                onClick={() => toggleSound(id)} 
-                className="text-zinc-600 hover:text-zinc-300"
-              >
-                <X className="w-3 h-3" />
-              </button>
+              <div className="flex items-center space-x-2">
+                <button 
+                  onClick={() => {
+                    const currentVol = getSoundVolume(id);
+                    if (currentVol > 0) {
+                      setSoundVolume(id, 0); // Mute
+                    } else {
+                      setSoundVolume(id, 0.5); // Unmute to default 0.5
+                    }
+                  }} 
+                  className="text-zinc-600 hover:text-zinc-300"
+                  title={getSoundVolume(id) > 0 ? "Pause Sound" : "Play Sound"}
+                >
+                  {getSoundVolume(id) > 0 ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+                </button>
+                <button 
+                  onClick={() => toggleSound(id)} 
+                  className="text-zinc-600 hover:text-zinc-300"
+                  title="Remove Sound"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </div>
             </div>
             <div className="flex items-center w-full">
               <input

@@ -16,6 +16,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   PencilRuler,
+  Command,
 } from 'lucide-react';
 import { useCoreStore } from '@/store/useCoreStore';
 
@@ -69,16 +70,16 @@ export function Sidebar() {
             className={`flex items-center w-full px-3 ${isSidebarCollapsed ? 'flex-col space-y-3 justify-center' : 'justify-between'
               }`}
           >
-            <div className="flex items-center">
-              <div className="w-8 h-8 rounded bg-zinc-100 flex items-center justify-center text-zinc-900 font-bold text-xl shrink-0">
-                F
+            <Link href="/" className="flex items-center group cursor-pointer">
+              <div className="w-8 h-8 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-900 shrink-0 group-hover:bg-white transition-colors shadow-sm">
+                <Command className="w-5 h-5" />
               </div>
               {!isSidebarCollapsed && (
-                <span className="hidden lg:block ml-3 font-semibold text-zinc-100 tracking-wide">
+                <span className="hidden lg:block ml-3 font-semibold text-zinc-100 tracking-wide group-hover:text-white transition-colors">
                   FocusOS
                 </span>
               )}
-            </div>
+            </Link>
 
             <button
               onClick={toggleSidebar}
@@ -150,12 +151,14 @@ export function Sidebar() {
                       <p className="text-xs text-zinc-500 truncate">{session.user?.email}</p>
                     </div>
                     <div className="p-1">
+                      {/* Account Profile button hidden for now
                       <button
                         className="w-full text-left px-2 py-1.5 text-sm text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/50 rounded transition-colors flex items-center"
                       >
                         <User className="w-4 h-4 mr-2" />
                         Account Profile
                       </button>
+                      */}
                       <button
                         onClick={() => signOut()}
                         className="w-full text-left px-2 py-1.5 text-sm text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded transition-colors flex items-center mt-1"
@@ -190,6 +193,7 @@ export function Sidebar() {
             </button>
           )}
 
+          {/* Settings button hidden for now
           <button
             className={`flex items-center p-2 rounded-md hover:bg-zinc-800/50 text-zinc-400 hover:text-zinc-100 transition-colors group w-full cursor-pointer ${isSidebarCollapsed ? 'justify-center' : 'justify-center lg:justify-start'
               }`}
@@ -200,6 +204,7 @@ export function Sidebar() {
               <span className="hidden lg:block ml-3 text-sm font-medium">Settings</span>
             )}
           </button>
+          */}
         </div>
       </aside>
     </>

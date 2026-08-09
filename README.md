@@ -69,12 +69,13 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to launch 
 - [x] Core Layout and Workspace Scaffolding (Sidebar navigation, collapsible utility panel, dark minimal aesthetic)
 - [x] Task Manager Module (Priority sorting, custom categories, category badges, custom select controls)
 - [x] Pomodoro Timer Utility (Live side panel widget, customizable work/break intervals, Zen fullscreen focus mode)
-- [x] Spotify Music Integration (NextAuth OAuth authentication, Web Playback SDK streaming, playlist track selection, player controls)
+- [x] Spotify Music Integration (Web Playback SDK streaming, playlist track selection, player controls)
+- [x] Notes Module Implementation (Markdown notes editor with preview and Tiptap integration)
+- [x] Boards Module Implementation (Excalidraw canvas integration)
+- [x] Isolated Authentication System (Google OAuth for workspace, standalone Spotify OAuth for music)
+- [x] Ambient Sound Generator and Noise Mixer (White, pink, brown, green noise via Web Audio API)
 
 ### Upcoming Tasks (TODO)
-- [ ] Add illit grwm chime sound notification when pomodoro timer ends
-- [ ] Ambient Sound Generator and Noise Mixer (White, pink, brown, green noise via Web Audio API)
+- [ ] Settings Page and Preference Customization
 - [ ] Intensive Focus Mode (Video/Audio side-by-side timer integration)
-- [ ] Notes Module Implementation (Markdown notes editor)
-- [ ] Boards Module Implementation (Excalidraw canvas integration)
 - [ ] MonkeyType Focus Typing Speed Widget Integration

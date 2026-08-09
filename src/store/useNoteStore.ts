@@ -1,5 +1,29 @@
 import { create } from 'zustand';
 
+const LOCAL_NOTE_KEY = 'focusos_local_note';
+
+function getLocalNote(): Note | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const data = localStorage.getItem(LOCAL_NOTE_KEY);
+    return data ? JSON.parse(data) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveLocalNote(note: Note) {
+  if (typeof window !== 'undefined') {
+    localStorage.setItem(LOCAL_NOTE_KEY, JSON.stringify(note));
+  }
+}
+
+function deleteLocalNote() {
+  if (typeof window !== 'undefined') {
+    localStorage.removeItem(LOCAL_NOTE_KEY);
+  }
+}
+
 export interface Note {
   id: string;
   title: string;
@@ -36,6 +60,9 @@ export const useNoteStore = create<NoteState>()((set) => ({
       if (res.ok) {
         const notes = await res.json();
         set({ notes, isLoading: false });
+      } else if (res.status === 401) {
+        const localNote = getLocalNote();
+        set({ notes: localNote ? [localNote] : [], isLoading: false });
       } else {
         set({ isLoading: false });
       }
@@ -52,6 +79,13 @@ export const useNoteStore = create<NoteState>()((set) => ({
       if (res.ok) {
         const activeNote = await res.json();
         set({ activeNote, isLoading: false });
+      } else if (res.status === 401) {
+        const localNote = getLocalNote();
+        if (localNote && localNote.id === id) {
+          set({ activeNote: localNote, isLoading: false });
+        } else {
+          set({ isLoading: false });
+        }
       } else {
         set({ isLoading: false });
       }
@@ -72,6 +106,25 @@ export const useNoteStore = create<NoteState>()((set) => ({
         const newNote = await res.json();
         set((state) => ({
           notes: [newNote, ...state.notes],
+          activeNote: newNote,
+        }));
+        return newNote.id;
+      } else if (res.status === 401) {
+        const existingLocal = getLocalNote();
+        if (existingLocal) {
+          alert("You can only have one local note. Please sign in to create unlimited notes.");
+          return null;
+        }
+
+        const newNote: Note = {
+          id: 'local-note-1',
+          title: title || 'Untitled Note',
+          content: '',
+          updated_at: new Date().toISOString()
+        };
+        saveLocalNote(newNote);
+        set((state) => ({
+          notes: [newNote],
           activeNote: newNote,
         }));
         return newNote.id;
@@ -109,6 +162,14 @@ export const useNoteStore = create<NoteState>()((set) => ({
       
       if (res.ok) {
         set({ isSaving: false });
+      } else if (res.status === 401) {
+        if (id === 'local-note-1') {
+          const localNote = getLocalNote();
+          if (localNote) {
+            saveLocalNote({ ...localNote, ...updates, updated_at: new Date().toISOString() });
+          }
+        }
+        set({ isSaving: false });
       } else {
         console.error('Failed to save note update');
         set({ isSaving: false });
@@ -126,9 +187,13 @@ export const useNoteStore = create<NoteState>()((set) => ({
     }));
 
     try {
-      await fetch(`/api/notes/${id}`, {
+      const res = await fetch(`/api/notes/${id}`, {
         method: 'DELETE',
       });
+      
+      if (res.status === 401 && id === 'local-note-1') {
+        deleteLocalNote();
+      }
     } catch (e) {
       console.error('API Error during note delete:', e);
     }

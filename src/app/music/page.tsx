@@ -9,7 +9,8 @@ import {
   Flame,
   Activity,
 } from 'lucide-react';
-import { SpotifyWidget } from '@/components/Music/SpotifyWidget';
+import { MusicEmbedWidget } from '@/components/Music/MusicEmbedWidget';
+// import { SpotifyWidget } from '@/components/Music/SpotifyWidget';
 import {
   toggleSound,
   setSoundVolume,
@@ -139,7 +140,7 @@ export default function MusicPage() {
   const handleToggleSound = (id: SoundId) => {
     const isAmbient = id === 'rain' || id === 'cafe' || id === 'fireplace';
     let prevVolume = 0.8;
-    
+
     const currentActive = getActiveSounds();
     for (const activeId of currentActive) {
       const activeIsAmbient = activeId === 'rain' || activeId === 'cafe' || activeId === 'fireplace';
@@ -197,11 +198,10 @@ export default function MusicPage() {
     return (
       <div
         key={id}
-        className={`p-4 rounded-xl border flex flex-col items-center justify-center transition-all ${
-          isActive
-            ? `${activeBorder} ${activeBg} shadow-lg scale-[1.02]`
-            : 'bg-zinc-900/50 border-zinc-800/80 hover:border-zinc-700 hover:bg-zinc-900'
-        }`}
+        className={`p-4 rounded-xl border flex flex-col items-center justify-center transition-all ${isActive
+          ? `${activeBorder} ${activeBg} shadow-lg scale-[1.02]`
+          : 'bg-zinc-900/50 border-zinc-800/80 hover:border-zinc-700 hover:bg-zinc-900'
+          }`}
       >
         <button
           onClick={() => handleToggleSound(id)}
@@ -243,8 +243,9 @@ export default function MusicPage() {
         </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-          {/* Left Column: Spotify Integration */}
-          <SpotifyWidget />
+          {/* Left Column: Music Embed Integration */}
+          <MusicEmbedWidget />
+          {/* <SpotifyWidget /> */}
 
           {/* Right Column: PomoNoise Ambient Soundscapes */}
           <div className="bg-[#0f0f12] border border-[#27272a] rounded-2xl p-6 space-y-6">
@@ -254,11 +255,10 @@ export default function MusicPage() {
                 <button
                   key={preset.label}
                   onClick={() => handlePreset(preset.sounds)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
-                    isPresetActive(preset.sounds)
-                      ? 'bg-zinc-100 text-zinc-900 border-zinc-100 font-semibold'
-                      : 'bg-zinc-900/80 text-zinc-400 border-zinc-800 hover:text-zinc-200 hover:border-zinc-700'
-                  }`}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${isPresetActive(preset.sounds)
+                    ? 'bg-zinc-100 text-zinc-900 border-zinc-100 font-semibold'
+                    : 'bg-zinc-900/80 text-zinc-400 border-zinc-800 hover:text-zinc-200 hover:border-zinc-700'
+                    }`}
                 >
                   {preset.label}
                 </button>

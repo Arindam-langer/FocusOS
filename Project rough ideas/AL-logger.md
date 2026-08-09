@@ -168,7 +168,7 @@
 - Auto-save debouncing. Drag a note for 2 seconds and that is 120 mouse move events, each one changing state. If I save on every change I will DDoS my own database. Need to batch and debounce, but then race conditions show up when the user keeps editing while a save is in flight.
 - Arrow anchor math for diagram connections. Computing where an arrow hits the edge of a rectangle vs a circle is two completely different geometry calculations. Straight lines look dumb when nodes overlap. But curved routing is a rabbit hole I am not going down for MVP.
 
-**Decision:** CSS transform approach (not HTML Canvas). Each object is a real React component with native DOM events and contentEditable text. Will not scale past 200 objects but we do not need it to. This is a personal productivity tool, not Figma.
+**Decision:** CSS transform approach (not HTML Canvas). Each object is a real React component with native DOM events and contentEditable text. Will not scale past 200 objects but I do not need it to. This is a personal productivity tool, not Figma.
 
 **Remarks:** Cutting images and PDFs was the smartest decision so far. Zero cloud storage, zero file upload infrastructure, the entire board state fits in a JSONB column. Ship it lean.
 
@@ -190,4 +190,4 @@
 
 **How:** Attempted to build a flowchart system using `perfect-arrows` to draw Bezier curves between Diagram Nodes. Discovered that doing exact mathematical drop detection and connection routing across nodes with dynamic Z-indexes is incredibly difficult and unstable in a purely DOM-based React setup. Decided to roll back all diagramming code, wipe it from the repository using `git checkout -- src/`, and integrate the official `@excalidraw/excalidraw` package as an independent module. Renamed the native Canvas module to "Mind Dumps" to emphasize its stripped-down, sticky-notes-only nature.
 
-**Remarks (Things we are explicitly NOT doing):** We are NOT rebuilding Miro. The native canvas will remain a dumb corkboard for sticky notes. When the user wants complex flowcharting, they use the new dedicated Excalidraw module. Fuck this is frustrating 
+**Remarks (Things I are explicitly NOT doing):** We are NOT rebuilding Miro. The native canvas will remain a dumb corkboard for sticky notes. When the user wants complex flowcharting, they use the new dedicated Excalidraw module. Fuck this is frustrating 

@@ -123,7 +123,7 @@ export const useNoteStore = create<NoteState>()((set) => ({
           updated_at: new Date().toISOString()
         };
         saveLocalNote(newNote);
-        set((state) => ({
+        set(() => ({
           notes: [newNote],
           activeNote: newNote,
         }));

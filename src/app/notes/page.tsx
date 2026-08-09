@@ -35,6 +35,7 @@ export default function NotesPage() {
   // Sync local state when active note changes
   useEffect(() => {
     if (activeNote) {
+      // eslint-disable-next-line
       setLocalTitle(activeNote.title || '');
       setLocalContent(activeNote.content || '');
       setSyncId(activeNote.id);
@@ -43,6 +44,7 @@ export default function NotesPage() {
       setLocalContent('');
       setSyncId(null);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeNote?.id]);
 
   // Debounce save for content and title changes
@@ -122,8 +124,8 @@ export default function NotesPage() {
                 key={note.id}
                 onClick={() => handleSelect(note.id)}
                 className={`group flex items-center justify-between p-3 rounded-lg cursor-pointer transition-colors ${activeNote?.id === note.id
-                    ? 'bg-zinc-800/80 text-zinc-100'
-                    : 'text-zinc-400 hover:bg-zinc-800/40 hover:text-zinc-300'
+                  ? 'bg-zinc-800/80 text-zinc-100'
+                  : 'text-zinc-400 hover:bg-zinc-800/40 hover:text-zinc-300'
                   }`}
               >
                 <div className="truncate flex-1 pr-2">
@@ -180,8 +182,8 @@ export default function NotesPage() {
                   <button
                     onClick={() => setIsPreview(false)}
                     className={`flex items-center space-x-1 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${!isPreview
-                        ? 'bg-zinc-800 text-zinc-100 shadow-sm'
-                        : 'text-zinc-400 hover:text-zinc-200'
+                      ? 'bg-zinc-800 text-zinc-100 shadow-sm'
+                      : 'text-zinc-400 hover:text-zinc-200'
                       }`}
                   >
                     <Edit3 className="w-3.5 h-3.5" />
@@ -190,8 +192,8 @@ export default function NotesPage() {
                   <button
                     onClick={() => setIsPreview(true)}
                     className={`flex items-center space-x-1 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${isPreview
-                        ? 'bg-zinc-800 text-zinc-100 shadow-sm'
-                        : 'text-zinc-400 hover:text-zinc-200'
+                      ? 'bg-zinc-800 text-zinc-100 shadow-sm'
+                      : 'text-zinc-400 hover:text-zinc-200'
                       }`}
                   >
                     <Eye className="w-3.5 h-3.5" />

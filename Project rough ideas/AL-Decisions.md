@@ -10,7 +10,7 @@
 ---
 04-08 - Decision: working music branch I need to change the ui of the music player. 
 I need to connect to spotify web api provide some normal ambient noises feature and **maybe** some animation when among three ambient voices are used cafe, fireplace and rain nothing more,
-status: in progress
+status: Accepted
 
 ---
 08-08 - Decision: Canvas Rendering Engine - DOM vs HTML Canvas

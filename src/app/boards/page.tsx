@@ -19,26 +19,27 @@ export default function BoardsPage() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    const fetchBoards = async () => {
+      try {
+        const res = await fetch('/api/boards');
+        if (res.ok) {
+          const data = await res.json();
+          setBoards(data);
+        }
+      } catch (e) {
+        console.error('Failed to fetch boards:', e);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
     if (status === 'authenticated') {
       fetchBoards();
     } else if (status === 'unauthenticated') {
-      setIsLoading(false);
+      setTimeout(() => setIsLoading(false), 0);
     }
   }, [status]);
 
-  async function fetchBoards() {
-    try {
-      const res = await fetch('/api/boards');
-      if (res.ok) {
-        const data = await res.json();
-        setBoards(data);
-      }
-    } catch (e) {
-      console.error('Failed to fetch boards:', e);
-    } finally {
-      setIsLoading(false);
-    }
-  }
 
   async function createBoard() {
     try {

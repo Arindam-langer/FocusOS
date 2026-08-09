@@ -90,6 +90,7 @@ export function useSpotifyPlayer() {
         player.disconnect();
       }
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, session?.accessToken]);
 
   const togglePlay = async () => {

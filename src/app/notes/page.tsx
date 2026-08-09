@@ -33,11 +33,15 @@ export default function NotesPage() {
   // Sync local state when active note changes
   useEffect(() => {
     if (activeNote) {
-      setLocalTitle(activeNote.title);
-      setLocalContent(activeNote.content);
+      setTimeout(() => {
+        setLocalTitle(activeNote.title);
+        setLocalContent(activeNote.content);
+      }, 0);
     } else {
-      setLocalTitle('');
-      setLocalContent('');
+      setTimeout(() => {
+        setLocalTitle('');
+        setLocalContent('');
+      }, 0);
     }
   }, [activeNote]);
 

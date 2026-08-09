@@ -37,7 +37,7 @@ export function TiptapEditor({ content, onChange }: TiptapEditorProps) {
   });
 
   useEffect(() => {
-    setIsMounted(true);
+    setTimeout(() => setIsMounted(true), 0);
   }, []);
 
   if (!isMounted) return null;

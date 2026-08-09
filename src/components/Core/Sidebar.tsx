@@ -42,8 +42,10 @@ export function Sidebar() {
       const params = new URLSearchParams(window.location.search);
       const error = params.get("error");
       if (error) {
-        setAuthError(error);
-        setIsAuthModalOpen(true);
+        setTimeout(() => {
+          setAuthError(error);
+          setIsAuthModalOpen(true);
+        }, 0);
         // Clean up the URL so it doesn't stay there on refresh
         window.history.replaceState({}, document.title, window.location.pathname);
       }

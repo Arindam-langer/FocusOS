@@ -16,7 +16,7 @@ export function SpotifyPlayerControls() {
 
   React.useEffect(() => {
     if (!isDragging) {
-      setLocalProgress(progressMs);
+      setTimeout(() => setLocalProgress(progressMs), 0);
     }
   }, [progressMs, isDragging]);
 

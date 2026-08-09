@@ -24,15 +24,45 @@ export default function BoardPage({ params }: { params: Promise<{ id: string }> 
     }
 
     if (status === 'authenticated') {
+      const fetchBoard = async () => {
+        try {
+          const res = await fetch(`/api/boards/${id}`);
+          if (res.ok) {
+            const data = await res.json();
+            setBoardId(data.id);
+            setBoardTitle(data.title);
+
+            // Map DB objects to store format
+            const mappedObjects = (data.objects || []).map((o: any) => ({
+              id: o.id,
+              type: o.type,
+              x: o.x,
+              y: o.y,
+              width: o.width,
+              height: o.height,
+              content: o.content,
+              zIndex: o.z_index,
+            }));
+            setObjects(mappedObjects);
+          } else if (res.status === 404) {
+            setNotFound(true);
+          }
+        } catch (e) {
+          console.error('Failed to fetch board:', e);
+        } finally {
+          setIsLoading(false);
+        }
+      };
+
       fetchBoard();
     }
-  }, [status, id]);
+  }, [status, id, router, setBoardId, setBoardTitle, setObjects, setNotFound]);
 
   // Debounced Auto-Save
   useEffect(() => {
     if (!isDirty || isLoading || notFound) return;
 
-    setSaveStatus('saving');
+    setTimeout(() => setSaveStatus('saving'), 0);
     
     const timeout = setTimeout(async () => {
       try {
@@ -65,35 +95,6 @@ export default function BoardPage({ params }: { params: Promise<{ id: string }> 
     return () => clearTimeout(timeout);
   }, [isDirty, objects, boardTitle, id, isLoading, notFound, markClean]);
 
-  async function fetchBoard() {
-    try {
-      const res = await fetch(`/api/boards/${id}`);
-      if (res.ok) {
-        const data = await res.json();
-        setBoardId(data.id);
-        setBoardTitle(data.title);
-
-        // Map DB objects to store format
-        const mappedObjects = (data.objects || []).map((o: any) => ({
-          id: o.id,
-          type: o.type,
-          x: o.x,
-          y: o.y,
-          width: o.width,
-          height: o.height,
-          content: o.content,
-          zIndex: o.z_index,
-        }));
-        setObjects(mappedObjects);
-      } else if (res.status === 404) {
-        setNotFound(true);
-      }
-    } catch (e) {
-      console.error('Failed to fetch board:', e);
-    } finally {
-      setIsLoading(false);
-    }
-  }
 
   if (notFound) {
     return (

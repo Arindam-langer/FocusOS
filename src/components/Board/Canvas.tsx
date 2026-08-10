@@ -33,7 +33,7 @@ function ZoomIndicator({ zoom, onReset }: { zoom: number; onReset: () => void })
   return (
     <button
       onClick={onReset}
-      className="absolute bottom-4 right-4 z-20 px-3 py-1.5 bg-[#18181b]/80 border border-zinc-800 rounded-lg text-xs font-mono text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/80 transition-colors cursor-pointer backdrop-blur-sm"
+      className="absolute bottom-6 left-6 z-20 px-3 py-1.5 bg-[#18181b]/80 border border-zinc-800 rounded-lg text-xs font-mono text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/80 transition-colors cursor-pointer backdrop-blur-sm shadow-sm"
       title="Click to reset view"
     >
       {Math.round(zoom * 100)}%

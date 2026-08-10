@@ -112,8 +112,7 @@ export const useNoteStore = create<NoteState>()((set) => ({
       } else if (res.status === 401) {
         const existingLocal = getLocalNote();
         if (existingLocal) {
-          alert("You can only have one local note. Please sign in to create unlimited notes.");
-          return null;
+          throw new Error("You can only have one local note. Please sign in to create unlimited notes.");
         }
 
         const newNote: Note = {

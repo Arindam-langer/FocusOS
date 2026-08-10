@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { Plus, Trash2, SquareKanban } from 'lucide-react';
+import { ConfirmModal } from '@/components/Core/ConfirmModal';
 
 interface Board {
   id: string;
@@ -17,6 +18,7 @@ export default function BoardsPage() {
   const router = useRouter();
   const [boards, setBoards] = useState<Board[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [boardToDelete, setBoardToDelete] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchBoards = async () => {
@@ -59,6 +61,10 @@ export default function BoardsPage() {
 
   async function deleteBoard(id: string, e: React.MouseEvent) {
     e.stopPropagation();
+    setBoardToDelete(id);
+  }
+
+  async function executeDelete(id: string) {
     try {
       const res = await fetch(`/api/boards/${id}`, { method: 'DELETE' });
       if (res.ok) {
@@ -78,7 +84,20 @@ export default function BoardsPage() {
   }
 
   return (
-    <div className="flex-1 p-8">
+    <>
+      <ConfirmModal
+        isOpen={!!boardToDelete}
+        onClose={() => setBoardToDelete(null)}
+        onConfirm={() => {
+          if (boardToDelete) {
+            executeDelete(boardToDelete);
+          }
+        }}
+        title="Delete Mind Dump"
+        message="Are you sure you want to delete this mind dump? This action cannot be undone."
+        confirmText="Delete"
+      />
+      <div className="flex-1 p-8">
       <div className="max-w-5xl mx-auto space-y-8">
         <header className="flex items-center justify-between">
           <div>
@@ -157,5 +176,6 @@ export default function BoardsPage() {
         )}
       </div>
     </div>
+    </>
   );
 }

@@ -11,7 +11,7 @@ export function RightPanel() {
 
   if (!isRightPanelOpen) {
     return (
-      <div className="hidden xl:flex flex-col items-center py-4 px-2 border-l border-[#27272a] bg-[#050507]">
+      <div className="flex flex-col items-center py-4 px-2 border-l border-[#27272a] bg-[#050507] h-full shrink-0">
         <button
           onClick={toggleRightPanel}
           className="text-zinc-500 hover:text-zinc-200 p-1.5 rounded-md hover:bg-zinc-800/50 transition-colors cursor-pointer"
@@ -24,7 +24,7 @@ export function RightPanel() {
   }
 
   return (
-    <aside className="w-72 border-l border-[#27272a] bg-[#050507] hidden xl:flex flex-col h-full py-6 px-4 space-y-6 overflow-y-auto transition-all duration-300">
+    <aside className="w-72 border-l border-[#27272a] bg-[#050507] flex flex-col h-full py-6 px-4 space-y-6 overflow-y-auto transition-all duration-300 shrink-0">
       {/* Top Header & Collapse Toggle */}
       <div className="flex items-center justify-between text-zinc-400">
         <span className="text-xs font-mono tracking-wider uppercase">Utilities</span>

@@ -7,6 +7,7 @@ import { Plus, Trash2, Edit3, Eye, FileText, Download } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { TiptapEditor } from '@/components/Notes/TiptapEditor';
+import { ConfirmModal } from '@/components/Core/ConfirmModal';
 
 export default function NotesPage() {
   const { status } = useSession();
@@ -26,6 +27,8 @@ export default function NotesPage() {
   const [localTitle, setLocalTitle] = useState('');
   const [localContent, setLocalContent] = useState('');
   const [syncId, setSyncId] = useState<string | null>(null);
+  const [noteToDelete, setNoteToDelete] = useState<string | null>(null);
+  const [alertMessage, setAlertMessage] = useState<string | null>(null);
 
   // Fetch all notes on mount
   useEffect(() => {
@@ -62,10 +65,14 @@ export default function NotesPage() {
   }, [localTitle, localContent, activeNote, updateNote]);
 
   const handleCreate = async () => {
-    const newId = await createNote();
-    if (newId) {
-      fetchNote(newId);
-      setIsPreview(false);
+    try {
+      const newId = await createNote();
+      if (newId) {
+        fetchNote(newId);
+        setIsPreview(false);
+      }
+    } catch(e: any) {
+      setAlertMessage(e.message);
     }
   };
 
@@ -77,9 +84,7 @@ export default function NotesPage() {
 
   const handleDelete = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (confirm('Are you sure you want to delete this note?')) {
-      deleteNote(id);
-    }
+    setNoteToDelete(id);
   };
 
   const handleExport = () => {
@@ -96,7 +101,29 @@ export default function NotesPage() {
   };
 
   return (
-    <div className="flex-1 flex h-full overflow-hidden bg-[#050507]">
+    <>
+      <ConfirmModal
+        isOpen={!!alertMessage}
+        onClose={() => setAlertMessage(null)}
+        onConfirm={() => setAlertMessage(null)}
+        title="Notice"
+        message={alertMessage || ''}
+        confirmText="OK"
+        isAlert={true}
+      />
+      <ConfirmModal
+        isOpen={!!noteToDelete}
+        onClose={() => setNoteToDelete(null)}
+        onConfirm={() => {
+          if (noteToDelete) {
+            deleteNote(noteToDelete);
+          }
+        }}
+        title="Delete Note"
+        message="Are you sure you want to delete this note? This action cannot be undone."
+        confirmText="Delete"
+      />
+      <div className="flex-1 flex h-full overflow-hidden bg-[#050507]">
       {/* Sidebar - Note List */}
       <div className="w-80 border-r border-[#27272a] flex flex-col h-full shrink-0">
         <div className="p-4 border-b border-[#27272a] flex items-center justify-between">
@@ -237,5 +264,6 @@ export default function NotesPage() {
         )}
       </div>
     </div>
+    </>
   );
 }

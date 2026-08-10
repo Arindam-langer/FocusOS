@@ -69,8 +69,10 @@ export default function NotesPage() {
         fetchNote(newId);
         setIsListCollapsed(false);
       }
-    } catch (e: any) {
-      setAlertMessage(e.message);
+    } catch (e) {
+      if (e instanceof Error) {
+        setAlertMessage(e.message);
+      }
     }
   };
 

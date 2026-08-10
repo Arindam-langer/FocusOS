@@ -12,7 +12,6 @@ import {
   Timer,
   Music,
   FileText,
-  Settings,
   PanelLeftClose,
   PanelLeftOpen,
   PencilRuler,

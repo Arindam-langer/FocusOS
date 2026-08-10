@@ -64,6 +64,7 @@ interface BoardState {
   addObject: (obj: Omit<BoardObject, 'id' | 'zIndex'>) => void;
   updateObject: (id: string, updates: Partial<BoardObject>) => void;
   deleteObject: (id: string) => void;
+  clearObjects: () => void;
   selectObject: (id: string | null) => void;
   bringToFront: (id: string) => void;
   setObjects: (objects: BoardObject[]) => void;
@@ -136,6 +137,14 @@ export const useBoardStore = create<BoardState>()((set, get) => ({
       selectedObjectId: state.selectedObjectId === id ? null : state.selectedObjectId,
       isDirty: true,
     }));
+  },
+
+  clearObjects: () => {
+    set({
+      objects: [],
+      selectedObjectId: null,
+      isDirty: true,
+    });
   },
 
   selectObject: (id) => set({ selectedObjectId: id }),

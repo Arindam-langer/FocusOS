@@ -3,7 +3,8 @@
 import React, { useRef, useState, useCallback, useEffect } from 'react';
 import { useBoardStore, StickyNoteContent } from '@/store/useBoardStore';
 import { StickyNote } from '@/components/Board/StickyNote';
-import { StickyNoteIcon } from 'lucide-react';
+import { StickyNoteIcon, Trash2 } from 'lucide-react';
+import { ConfirmModal } from '@/components/Core/ConfirmModal';
 
 const GRID_SIZE = 24;
 
@@ -41,7 +42,7 @@ function ZoomIndicator({ zoom, onReset }: { zoom: number; onReset: () => void })
 }
 
 // Floating toolbar for adding objects
-function CanvasToolbar({ onAddStickyNote }: { onAddStickyNote: () => void }) {
+function CanvasToolbar({ onAddStickyNote, onClearCanvas }: { onAddStickyNote: () => void; onClearCanvas: () => void }) {
   return (
     <div
       className="absolute top-4 left-1/2 -translate-x-1/2 z-50 flex items-center space-x-1 bg-[#18181b]/90 border border-zinc-800 rounded-lg px-2 py-1.5 backdrop-blur-sm"
@@ -62,6 +63,20 @@ function CanvasToolbar({ onAddStickyNote }: { onAddStickyNote: () => void }) {
         <StickyNoteIcon className="w-4 h-4" />
         <span className="text-xs font-medium">Note</span>
       </button>
+      <div className="w-px h-5 bg-zinc-800 mx-1" />
+      <button
+        type="button"
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          onClearCanvas();
+        }}
+        className="flex items-center space-x-2 px-3 py-1.5 rounded-md text-zinc-400 hover:text-rose-400 hover:bg-rose-400/10 transition-colors text-sm cursor-pointer"
+        title="Clear Canvas"
+      >
+        <Trash2 className="w-4 h-4" />
+        <span className="text-xs font-medium">Clear</span>
+      </button>
     </div>
   );
 }
@@ -72,13 +87,14 @@ export function Canvas() {
     offsetX, offsetY, zoom,
     setOffset, setZoom, resetView,
     objects, selectedObjectId, selectObject,
-    addObject,
+    addObject, clearObjects,
   } = useBoardStore();
 
   const [isPanning, setIsPanning] = useState(false);
   const [panStart, setPanStart] = useState({ x: 0, y: 0 });
   const [panOffsetStart, setPanOffsetStart] = useState({ x: 0, y: 0 });
   const spawnOffset = useRef(0);
+  const [isClearModalOpen, setIsClearModalOpen] = useState(false);
 
   // -- Add Sticky Note at viewport center --
   const handleAddStickyNote = useCallback(() => {
@@ -219,7 +235,19 @@ export function Canvas() {
   };
 
   return (
-    <div
+    <>
+      <ConfirmModal
+        isOpen={isClearModalOpen}
+        onClose={() => setIsClearModalOpen(false)}
+        onConfirm={() => {
+          clearObjects();
+          spawnOffset.current = 0;
+        }}
+        title="Clear Canvas"
+        message="Are you sure you want to delete all notes on this canvas? This action cannot be undone."
+        confirmText="Clear All"
+      />
+      <div
       ref={containerRef}
       className="relative w-full h-full overflow-hidden bg-[#0a0a0e] select-none"
       style={{ cursor: isPanning ? 'grabbing' : isSpaceHeld ? 'grab' : 'default' }}
@@ -258,10 +286,11 @@ export function Canvas() {
       </div>
 
       {/* Floating Toolbar */}
-      <CanvasToolbar onAddStickyNote={handleAddStickyNote} />
+      <CanvasToolbar onAddStickyNote={handleAddStickyNote} onClearCanvas={() => setIsClearModalOpen(true)} />
 
       {/* Zoom Indicator */}
       <ZoomIndicator zoom={zoom} onReset={resetView} />
     </div>
+    </>
   );
 }

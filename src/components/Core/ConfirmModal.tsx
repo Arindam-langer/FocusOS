@@ -65,7 +65,7 @@ export function ConfirmModal({
             <button
               onClick={() => {
                 onConfirm();
-                if (isAlert) onClose();
+                onClose();
               }}
               className="flex-1 py-2 px-4 rounded-lg bg-rose-600 text-white hover:bg-rose-500 font-medium transition-colors cursor-pointer"
             >

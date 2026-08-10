@@ -62,13 +62,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         {/* Floating Zen Mode Toggle Button */}
         <button
           onClick={handleToggleZen}
-          className="absolute top-4 right-4 z-50 p-2 bg-zinc-900/80 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100 border border-zinc-800 rounded-lg transition-colors cursor-pointer"
+          className="absolute bottom-6 right-6 z-50 p-3 bg-zinc-900/90 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100 border border-zinc-700/50 rounded-full shadow-xl transition-all cursor-pointer hover:scale-105"
           title={isZenMode ? 'Exit Zen Fullscreen (Esc)' : 'Enter Zen Fullscreen'}
         >
           {isZenMode ? (
-            <Minimize2 className="w-4 h-4 text-emerald-400" />
+            <Minimize2 className="w-5 h-5 text-emerald-400" />
           ) : (
-            <Maximize2 className="w-4 h-4" />
+            <Maximize2 className="w-5 h-5" />
           )}
         </button>
 

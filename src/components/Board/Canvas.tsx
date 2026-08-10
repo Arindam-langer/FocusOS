@@ -78,6 +78,7 @@ export function Canvas() {
   const [isPanning, setIsPanning] = useState(false);
   const [panStart, setPanStart] = useState({ x: 0, y: 0 });
   const [panOffsetStart, setPanOffsetStart] = useState({ x: 0, y: 0 });
+  const spawnOffset = useRef(0);
 
   // -- Add Sticky Note at viewport center --
   const handleAddStickyNote = useCallback(() => {
@@ -93,14 +94,19 @@ export function Canvas() {
     const worldX = (centerScreenX - offsetX) / zoom;
     const worldY = (centerScreenY - offsetY) / zoom;
 
+    const offsetSteps = spawnOffset.current % 5;
+    const additionalOffset = offsetSteps * 24; // 24px step matches grid size
+
     addObject({
       type: 'sticky_note',
-      x: worldX - 140,
-      y: worldY - 75,
+      x: worldX - 140 + additionalOffset,
+      y: worldY - 75 + additionalOffset,
       width: 280,
       height: 150,
       content: { text: '', color: 'yellow' },
     });
+
+    spawnOffset.current += 1;
   }, [offsetX, offsetY, zoom, addObject]);
 
   // -- Wheel Zoom --
@@ -124,6 +130,7 @@ export function Canvas() {
         setPanStart({ x: e.clientX, y: e.clientY });
         setPanOffsetStart({ x: offsetX, y: offsetY });
         selectObject(null);
+        spawnOffset.current = 0; // Reset consecutive spawn offset when user pans
       }
     },
     [offsetX, offsetY, selectObject]

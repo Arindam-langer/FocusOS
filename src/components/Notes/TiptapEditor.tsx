@@ -19,7 +19,7 @@ export function TiptapEditor({ content, onChange }: TiptapEditorProps) {
       StarterKit,
       Markdown,
       Placeholder.configure({
-        placeholder: 'Start writing...',
+        placeholder: 'Start writing... (Markdown supported)',
         emptyEditorClass: 'is-editor-empty',
       }),
     ],

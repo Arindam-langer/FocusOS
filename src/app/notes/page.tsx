@@ -160,8 +160,8 @@ export default function NotesPage() {
                     key={note.id}
                     onClick={() => handleSelect(note.id)}
                     className={`group flex items-center justify-between p-3 rounded-lg cursor-pointer transition-colors ${activeNote?.id === note.id
-                        ? 'bg-zinc-800/80 text-zinc-100'
-                        : 'text-zinc-400 hover:bg-zinc-800/40 hover:text-zinc-300'
+                      ? 'bg-zinc-800/80 text-zinc-100'
+                      : 'text-zinc-400 hover:bg-zinc-800/40 hover:text-zinc-300'
                       }`}
                   >
                     <div className="truncate flex-1 pr-2">
@@ -236,7 +236,7 @@ export default function NotesPage() {
                         className="absolute inset-0 w-full bg-transparent text-xl font-semibold text-zinc-100 border-none outline-none focus:ring-0 p-0 placeholder:text-zinc-600 min-w-0"
                       />
                     </div>
-                    <span className="text-xl font-semibold text-zinc-600 shrink-0">.mk</span>
+                    <span className="text-xl font-semibold text-zinc-600 shrink-0">.md</span>
                   </div>
                 </div>
                 <div className="flex items-center space-x-4">

@@ -2,7 +2,9 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useSession, signOut } from 'next-auth/react';
+import { motion } from 'framer-motion';
 import { AuthModal } from '@/components/Core/AuthModal';
 import { LogOut, User } from 'lucide-react';
 import {
@@ -32,6 +34,7 @@ const NAV_ITEMS = [
 export function Sidebar() {
   const { isSidebarCollapsed, toggleSidebar } = useCoreStore();
   const { data: session } = useSession();
+  const pathname = usePathname();
 
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -94,20 +97,29 @@ export function Sidebar() {
           </div>
 
           {/* Navigation Links */}
-          <nav className="flex flex-col space-y-1 w-full px-2">
+          <nav className="flex flex-col space-y-1 w-full px-2 relative">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
+              const isActive = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
               return (
                 <Link
                   key={item.name}
                   href={item.href}
-                  className={`flex items-center p-2 rounded-md hover:bg-zinc-800/50 text-zinc-400 hover:text-zinc-100 transition-colors group ${isSidebarCollapsed ? 'justify-center' : 'justify-center lg:justify-start'
-                    }`}
+                  className={`relative flex items-center p-2 rounded-md transition-colors group z-10 ${
+                    isActive ? 'text-zinc-100' : 'text-zinc-400 hover:text-zinc-100'
+                  } ${isSidebarCollapsed ? 'justify-center' : 'justify-center lg:justify-start'}`}
                   title={item.name}
                 >
-                  <Icon className="w-5 h-5 group-hover:scale-110 transition-transform shrink-0" />
+                  {isActive && (
+                    <motion.div
+                      layoutId="sidebar-active"
+                      className="absolute inset-0 bg-zinc-800/60 rounded-md -z-10"
+                      transition={{ type: "spring", stiffness: 350, damping: 30 }}
+                    />
+                  )}
+                  <Icon className={`w-5 h-5 shrink-0 transition-transform ${isActive ? '' : 'group-hover:scale-110'}`} />
                   {!isSidebarCollapsed && (
-                    <span className="hidden lg:block ml-3 text-sm font-medium">
+                    <span className={`hidden lg:block ml-3 text-sm ${isActive ? 'font-semibold' : 'font-medium'}`}>
                       {item.name}
                     </span>
                   )}

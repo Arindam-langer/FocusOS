@@ -7,6 +7,17 @@ import { useTaskStore } from "@/store/useTaskStore";
 import { useNoteStore } from "@/store/useNoteStore";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import { motion, Variants } from "framer-motion";
+
+const containerVariants: Variants = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { staggerChildren: 0.1 } }
+};
+
+const itemVariants: Variants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 300, damping: 24 } }
+};
 
 interface Board {
   id: string;
@@ -48,8 +59,13 @@ export default function DashboardPage() {
 
   return (
     <div className="flex-1 p-8 overflow-y-auto">
-      <div className="max-w-6xl mx-auto space-y-10 pb-20">
-        <header className="flex items-center justify-between">
+      <motion.div 
+        className="max-w-6xl mx-auto space-y-10 pb-20"
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+      >
+        <motion.header variants={itemVariants} className="flex items-center justify-between">
           <div>
             <span className="text-xs font-mono uppercase tracking-widest text-zinc-500">Overview</span>
             <h1 className="text-3xl font-bold tracking-tight text-zinc-100 mt-2">
@@ -62,16 +78,16 @@ export default function DashboardPage() {
               <span>New Task</span>
             </Link>
           </div>
-        </header>
+        </motion.header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <motion.div variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           
           {/* Left Column: Boards & Notes */}
           {status === 'authenticated' ? (
             <div className="lg:col-span-2 space-y-6">
               
               {/* Mind Dumps Section */}
-              <section className="space-y-4">
+              <motion.section variants={itemVariants} className="space-y-4">
                 <div className="flex items-center justify-between">
                   <h2 className="text-lg font-semibold text-zinc-100 flex items-center">
                     <SquareKanban className="w-5 h-5 mr-2 text-zinc-400" />
@@ -88,8 +104,10 @@ export default function DashboardPage() {
                     </div>
                   ) : (
                     boards.map((board) => (
-                      <div 
+                      <motion.div 
                         key={board.id} 
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
                         onClick={() => router.push(`/boards/${board.id}`)}
                         className="aspect-[2/1] bg-[#18181b] border border-zinc-800 hover:border-zinc-600 rounded-xl transition-all cursor-pointer group flex flex-col justify-end p-5 relative overflow-hidden"
                       >
@@ -97,14 +115,14 @@ export default function DashboardPage() {
                           <h3 className="text-zinc-100 font-medium group-hover:text-white truncate">{board.title}</h3>
                           <p className="text-xs text-zinc-500 mt-1">Updated {formatDate(board.updated_at)}</p>
                         </div>
-                      </div>
+                      </motion.div>
                     ))
                   )}
                 </div>
-              </section>
+              </motion.section>
 
               {/* Notes Section */}
-              <section className="space-y-4 pt-4">
+              <motion.section variants={itemVariants} className="space-y-4 pt-4">
                 <div className="flex items-center justify-between">
                   <h2 className="text-lg font-semibold text-zinc-100 flex items-center">
                     <FileText className="w-5 h-5 mr-2 text-zinc-400" />
@@ -122,8 +140,9 @@ export default function DashboardPage() {
                   ) : (
                     <div className="divide-y divide-[#27272a]">
                       {recentNotes.map((note) => (
-                        <div 
+                        <motion.div 
                           key={note.id}
+                          whileHover={{ scale: 1.01, x: 2 }}
                           onClick={() => {
                             fetchNote(note.id);
                             router.push('/notes');
@@ -138,23 +157,23 @@ export default function DashboardPage() {
                           <span className="text-xs text-zinc-600 group-hover:text-zinc-400 whitespace-nowrap">
                             {formatDate(note.updated_at)}
                           </span>
-                        </div>
+                        </motion.div>
                       ))}
                     </div>
                   )}
                 </div>
-              </section>
+              </motion.section>
               </div>
             ) : (
-              <div className="lg:col-span-2 border border-dashed border-zinc-800 rounded-xl p-8 text-center text-zinc-500 flex flex-col items-center justify-center space-y-3">
+              <motion.div variants={itemVariants} className="lg:col-span-2 border border-dashed border-zinc-800 rounded-xl p-8 text-center text-zinc-500 flex flex-col items-center justify-center space-y-3">
                 <FileText className="w-8 h-8 text-zinc-700" />
                 <p>Please log in from the sidebar to view your cloud notes and mind dumps.</p>
-              </div>
+              </motion.div>
             )}
 
             {/* Right Column: Tasks (Always visible) */}
             <div className="space-y-6">
-              <section className="space-y-4">
+              <motion.section variants={itemVariants} className="space-y-4">
                 <div className="flex items-center justify-between">
                   <h2 className="text-lg font-semibold text-zinc-100 flex items-center">
                     <Check className="w-5 h-5 mr-2 text-zinc-400" />
@@ -197,11 +216,11 @@ export default function DashboardPage() {
                     <Plus className="w-3.5 h-3.5 mr-1" /> Add Task
                   </Link>
                 </div>
-              </section>
+              </motion.section>
             </div>
 
-          </div>
-      </div>
+        </motion.div>
+      </motion.div>
     </div>
   );
 }

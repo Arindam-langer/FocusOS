@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Plus, X, ArrowUpDown, Filter } from 'lucide-react';
 import { TaskInput } from '@/components/Tasks/TaskInput';
 import { TaskItem } from '@/components/Tasks/TaskItem';
+import { AnimatePresence, motion } from 'framer-motion';
 import { SortOption, TaskPriority, useTaskStore } from '@/store/useTaskStore';
 import { CustomSelect } from '@/components/UI/CustomSelect';
 
@@ -201,13 +202,20 @@ export default function TasksPage() {
 
           {/* Task List */}
           <div className="space-y-2 pt-2">
-            {sortedTasks.length === 0 ? (
-              <div className="border border-dashed border-zinc-800/80 rounded-xl p-8 text-center">
-                <p className="text-zinc-500 text-sm">No tasks found matching your filter criteria.</p>
-              </div>
-            ) : (
-              sortedTasks.map((task) => <TaskItem key={task.id} task={task} />)
-            )}
+            <AnimatePresence mode="popLayout">
+              {sortedTasks.length === 0 ? (
+                <motion.div 
+                  initial={{ opacity: 0 }} 
+                  animate={{ opacity: 1 }} 
+                  exit={{ opacity: 0 }} 
+                  className="border border-dashed border-zinc-800/80 rounded-xl p-8 text-center"
+                >
+                  <p className="text-zinc-500 text-sm">No tasks found matching your filter criteria.</p>
+                </motion.div>
+              ) : (
+                sortedTasks.map((task) => <TaskItem key={task.id} task={task} />)
+              )}
+            </AnimatePresence>
           </div>
         </div>
       </div>

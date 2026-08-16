@@ -1,6 +1,7 @@
 import React from 'react';
 import { Check, Trash2 } from 'lucide-react';
 import { Task, useTaskStore } from '@/store/useTaskStore';
+import { motion } from 'framer-motion';
 
 const priorityColors = {
   low: 'text-zinc-500 bg-zinc-900 border-zinc-800',
@@ -12,7 +13,14 @@ export function TaskItem({ task }: { task: Task }) {
   const { toggleTask, deleteTask } = useTaskStore();
 
   return (
-    <div className="group flex items-center justify-between p-3 rounded-lg bg-[#0f0f12] border border-[#27272a] hover:border-zinc-700 transition-all">
+    <motion.div 
+      layout
+      initial={{ opacity: 0, y: 10, scale: 0.95 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.2 } }}
+      whileHover={{ scale: 1.01 }}
+      className="group flex items-center justify-between p-3 rounded-lg bg-[#0f0f12] border border-[#27272a] hover:border-zinc-700 transition-all"
+    >
       <div className="flex items-center space-x-3 flex-1 min-w-0 pr-4">
         <button
           onClick={() => toggleTask(task.id)}
@@ -52,6 +60,6 @@ export function TaskItem({ task }: { task: Task }) {
           <Trash2 className="w-4 h-4" />
         </button>
       </div>
-    </div>
+    </motion.div>
   );
 }

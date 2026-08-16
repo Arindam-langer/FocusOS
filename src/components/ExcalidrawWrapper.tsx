@@ -6,6 +6,7 @@ import '@excalidraw/excalidraw/index.css';
 export default function ExcalidrawWrapper() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
+  const [initialData, setInitialData] = useState<any>(null);
   const [excalidrawAPI, setExcalidrawAPI] = useState<{
     getSceneElements: () => unknown[];
     getAppState: () => Record<string, unknown>;
@@ -13,6 +14,15 @@ export default function ExcalidrawWrapper() {
   } | null>(null);
 
   useEffect(() => {
+    try {
+      const saved = localStorage.getItem('excalidraw-autosave');
+      if (saved) {
+        setInitialData(JSON.parse(saved));
+      }
+    } catch (e) {
+      console.error('Failed to restore Excalidraw data', e);
+    }
+
     const el = containerRef.current;
     if (!el) return;
     const check = () => {
@@ -59,6 +69,14 @@ export default function ExcalidrawWrapper() {
         <>
           <Excalidraw 
             theme="dark" 
+            initialData={initialData}
+            onChange={(elements, appState, files) => {
+              try {
+                localStorage.setItem('excalidraw-autosave', JSON.stringify({ elements, files }));
+              } catch (e) {
+                console.error('Failed to auto-save Excalidraw data', e);
+              }
+            }}
             excalidrawAPI={(api: unknown) => setExcalidrawAPI(api as {
               getSceneElements: () => unknown[];
               getAppState: () => Record<string, unknown>;

@@ -6,6 +6,8 @@ FocusOS is a minimal, highly cohesive focus dashboard designed to bring all your
 
 **🌐 Live Demo:** [https://focus-os-ochre.vercel.app/](https://focus-os-ochre.vercel.app/)
 
+![FocusOS Demo](./public/focus-os.gif)
+
 ---
 ```FYI this part of Readme is AI slop for real```
 ## Architecture & Technical Overview

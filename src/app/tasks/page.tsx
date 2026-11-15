@@ -7,6 +7,7 @@ import { TaskItem } from '@/components/Tasks/TaskItem';
 import { AnimatePresence, motion } from 'framer-motion';
 import { SortOption, TaskPriority, useTaskStore } from '@/store/useTaskStore';
 import { CustomSelect } from '@/components/UI/CustomSelect';
+import { snappySpring, fastExit } from '@/lib/motion';
 
 const priorityWeight: Record<TaskPriority, number> = {
   high: 3,
@@ -91,13 +92,24 @@ export default function TasksPage() {
                 <button
                   key={f}
                   onClick={() => setFilter(f)}
-                  className={`px-3 py-1 rounded-md text-xs capitalize font-medium transition-colors cursor-pointer ${
-                    filter === f
-                      ? 'bg-zinc-800 text-zinc-100'
-                      : 'text-zinc-500 hover:text-zinc-300'
-                  }`}
+                  className="relative px-3 py-1 rounded-md text-xs capitalize font-medium cursor-pointer"
                 >
-                  {f}
+                  {filter === f && (
+                    <motion.div
+                      layoutId="task-filter-pill"
+                      className="absolute inset-0 bg-zinc-800 rounded-md"
+                      transition={snappySpring}
+                    />
+                  )}
+                  <span
+                    className={`relative z-10 transition-colors ${
+                      filter === f
+                        ? 'text-zinc-100 font-semibold'
+                        : 'text-zinc-500 hover:text-zinc-300'
+                    }`}
+                  >
+                    {f}
+                  </span>
                 </button>
               ))}
             </div>
@@ -128,13 +140,24 @@ export default function TasksPage() {
             <div className="flex flex-wrap items-center gap-1.5 pt-1">
               <button
                 onClick={() => setCategoryFilter(null)}
-                className={`px-2.5 py-1 rounded font-mono text-[11px] transition-colors cursor-pointer ${
-                  categoryFilter === null
-                    ? 'bg-zinc-100 text-zinc-900 font-medium'
-                    : 'bg-zinc-900 text-zinc-400 border border-zinc-800 hover:text-zinc-200'
-                }`}
+                className="relative px-2.5 py-1 rounded font-mono text-[11px] cursor-pointer"
               >
-                All ({tasks.length})
+                {categoryFilter === null && (
+                  <motion.div
+                    layoutId="category-active-pill"
+                    className="absolute inset-0 bg-zinc-100 rounded"
+                    transition={snappySpring}
+                  />
+                )}
+                <span
+                  className={`relative z-10 transition-colors ${
+                    categoryFilter === null
+                      ? 'text-zinc-900 font-medium'
+                      : 'text-zinc-400 border border-zinc-800 hover:text-zinc-200'
+                  }`}
+                >
+                  All ({tasks.length})
+                </span>
               </button>
 
               {categories.map((cat) => {
@@ -143,14 +166,25 @@ export default function TasksPage() {
                   <div key={cat} className="group relative flex items-center">
                     <button
                       onClick={() => setCategoryFilter(categoryFilter === cat ? null : cat)}
-                      className={`px-2.5 py-1 rounded font-mono text-[11px] transition-colors cursor-pointer flex items-center space-x-1 ${
-                        categoryFilter === cat
-                          ? 'bg-zinc-100 text-zinc-900 font-medium'
-                          : 'bg-zinc-900 text-zinc-400 border border-zinc-800 hover:text-zinc-200'
-                      }`}
+                      className="relative px-2.5 py-1 rounded font-mono text-[11px] cursor-pointer flex items-center space-x-1"
                     >
-                      <span>{cat}</span>
-                      <span className="opacity-60 text-[10px]">({count})</span>
+                      {categoryFilter === cat && (
+                        <motion.div
+                          layoutId="category-active-pill"
+                          className="absolute inset-0 bg-zinc-100 rounded"
+                          transition={snappySpring}
+                        />
+                      )}
+                      <span
+                        className={`relative z-10 transition-colors flex items-center space-x-1 ${
+                          categoryFilter === cat
+                            ? 'text-zinc-900 font-medium'
+                            : 'text-zinc-400 border border-zinc-800 hover:text-zinc-200'
+                        }`}
+                      >
+                        <span>{cat}</span>
+                        <span className="opacity-60 text-[10px]">({count})</span>
+                      </span>
                     </button>
                     {cat !== 'General' && (
                       <button
@@ -165,38 +199,51 @@ export default function TasksPage() {
                 );
               })}
 
-              {!showAddCat ? (
-                <button
-                  onClick={() => setShowAddCat(true)}
-                  className="px-2.5 py-1 rounded font-mono text-[11px] text-zinc-400 hover:text-zinc-200 flex items-center border border-dashed border-zinc-700 hover:border-zinc-500 transition-colors cursor-pointer"
-                >
-                  <Plus className="w-3 h-3 mr-1" /> Add Category
-                </button>
-              ) : (
-                <form onSubmit={handleAddCategorySubmit} className="flex items-center space-x-1">
-                  <input
-                    type="text"
-                    value={newCatInput}
-                    onChange={(e) => setNewCatInput(e.target.value)}
-                    placeholder="Category name"
-                    autoFocus
-                    className="bg-zinc-800 text-[11px] font-mono text-zinc-200 border border-zinc-700 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-zinc-600 w-28"
-                  />
-                  <button
-                    type="submit"
-                    className="bg-zinc-200 text-zinc-900 text-[11px] font-mono px-2 py-1 rounded cursor-pointer hover:bg-white"
+              <AnimatePresence mode="wait">
+                {!showAddCat ? (
+                  <motion.button
+                    key="add-cat-btn"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1, transition: snappySpring }}
+                    exit={{ opacity: 0, transition: fastExit }}
+                    onClick={() => setShowAddCat(true)}
+                    className="px-2.5 py-1 rounded font-mono text-[11px] text-zinc-400 hover:text-zinc-200 flex items-center border border-dashed border-zinc-700 hover:border-zinc-500 transition-colors cursor-pointer"
                   >
-                    Add
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowAddCat(false)}
-                    className="text-zinc-500 hover:text-zinc-300 p-1 cursor-pointer"
+                    <Plus className="w-3 h-3 mr-1" /> Add Category
+                  </motion.button>
+                ) : (
+                  <motion.form
+                    key="add-cat-form"
+                    initial={{ opacity: 0, x: -8 }}
+                    animate={{ opacity: 1, x: 0, transition: snappySpring }}
+                    exit={{ opacity: 0, transition: fastExit }}
+                    onSubmit={handleAddCategorySubmit}
+                    className="flex items-center space-x-1"
                   >
-                    <X className="w-3 h-3" />
-                  </button>
-                </form>
-              )}
+                    <input
+                      type="text"
+                      value={newCatInput}
+                      onChange={(e) => setNewCatInput(e.target.value)}
+                      placeholder="Category name"
+                      autoFocus
+                      className="bg-zinc-800 text-[11px] font-mono text-zinc-200 border border-zinc-700 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-zinc-600 w-28"
+                    />
+                    <button
+                      type="submit"
+                      className="bg-zinc-200 text-zinc-900 text-[11px] font-mono px-2 py-1 rounded cursor-pointer hover:bg-white"
+                    >
+                      Add
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowAddCat(false)}
+                      className="text-zinc-500 hover:text-zinc-300 p-1 cursor-pointer"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </motion.form>
+                )}
+              </AnimatePresence>
             </div>
           </div>
 

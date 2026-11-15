@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useSession, signOut } from 'next-auth/react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { AuthModal } from '@/components/Core/AuthModal';
 import { LogOut, User } from 'lucide-react';
 import {
@@ -20,6 +20,7 @@ import {
   Command,
 } from 'lucide-react';
 import { useCoreStore } from '@/store/useCoreStore';
+import { smoothSpring, snappySpring, fastExit, floatingVariants } from '@/lib/motion';
 
 const NAV_ITEMS = [
   { name: 'Dashboard', href: '/', icon: LayoutDashboard },
@@ -62,9 +63,12 @@ export function Sidebar() {
         onClose={() => setIsAuthModalOpen(false)}
         error={authError}
       />
-      <aside
-        className={`border-r border-[#27272a] bg-[#050507] flex flex-col justify-between h-full py-4 transition-all duration-300 ${isSidebarCollapsed ? 'w-16' : 'w-16 lg:w-64'
-          }`}
+      <motion.aside
+        initial={{ x: -64, opacity: 0 }}
+        animate={{ x: 0, opacity: 1, width: isSidebarCollapsed ? 64 : 256 }}
+        exit={{ x: -64, opacity: 0, transition: fastExit }}
+        transition={smoothSpring}
+        className="border-r border-[#27272a] bg-[#050507] flex flex-col justify-between h-full py-4 overflow-hidden shrink-0"
       >
         <div className="flex flex-col items-center space-y-6 w-full">
           {/* Header & Collapse Toggle */}
@@ -76,11 +80,19 @@ export function Sidebar() {
               <div className="w-8 h-8 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-900 shrink-0 group-hover:bg-white transition-colors shadow-sm">
                 <Command className="w-5 h-5" />
               </div>
-              {!isSidebarCollapsed && (
-                <span className="hidden lg:block ml-3 font-semibold text-zinc-100 tracking-wide group-hover:text-white transition-colors">
-                  FocusOS
-                </span>
-              )}
+              <AnimatePresence initial={false}>
+                {!isSidebarCollapsed && (
+                  <motion.span
+                    key="brand-name"
+                    initial={{ opacity: 0, x: -4 }}
+                    animate={{ opacity: 1, x: 0, transition: snappySpring }}
+                    exit={{ opacity: 0, x: -4, transition: fastExit }}
+                    className="hidden lg:block ml-3 font-semibold text-zinc-100 tracking-wide group-hover:text-white transition-colors"
+                  >
+                    FocusOS
+                  </motion.span>
+                )}
+              </AnimatePresence>
             </Link>
 
             <button
@@ -114,15 +126,23 @@ export function Sidebar() {
                     <motion.div
                       layoutId="sidebar-active"
                       className="absolute inset-0 bg-zinc-800/60 rounded-md -z-10"
-                      transition={{ type: "spring", stiffness: 350, damping: 30 }}
+                      transition={snappySpring}
                     />
                   )}
-                  <Icon className={`w-5 h-5 shrink-0 transition-transform ${isActive ? '' : 'group-hover:scale-110'}`} />
-                  {!isSidebarCollapsed && (
-                    <span className={`hidden lg:block ml-3 text-sm ${isActive ? 'font-semibold' : 'font-medium'}`}>
-                      {item.name}
-                    </span>
-                  )}
+                  <Icon className="w-5 h-5 shrink-0" />
+                  <AnimatePresence initial={false}>
+                    {!isSidebarCollapsed && (
+                      <motion.span
+                        key={item.name}
+                        initial={{ opacity: 0, x: -4 }}
+                        animate={{ opacity: 1, x: 0, transition: snappySpring }}
+                        exit={{ opacity: 0, x: -4, transition: fastExit }}
+                        className={`hidden lg:block ml-3 text-sm ${isActive ? 'font-semibold' : 'font-medium'}`}
+                      >
+                        {item.name}
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
                 </Link>
               );
             })}
@@ -145,42 +165,51 @@ export function Sidebar() {
                 ) : (
                   <User className="w-5 h-5 shrink-0" />
                 )}
-                {!isSidebarCollapsed && (
-                  <span className="hidden lg:block ml-3 text-sm font-medium truncate">
-                    {session.user?.name}
-                  </span>
-                )}
+                <AnimatePresence initial={false}>
+                  {!isSidebarCollapsed && (
+                    <motion.span
+                      key="user-name"
+                      initial={{ opacity: 0, x: -4 }}
+                      animate={{ opacity: 1, x: 0, transition: snappySpring }}
+                      exit={{ opacity: 0, x: -4, transition: fastExit }}
+                      className="hidden lg:block ml-3 text-sm font-medium truncate"
+                    >
+                      {session.user?.name}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
               </button>
 
               {/* Profile Dropdown */}
-              {isDropdownOpen && (
-                <>
-                  <div className="fixed inset-0 z-40" onClick={() => setIsDropdownOpen(false)} />
-                  <div className={`absolute z-50 ${isSidebarCollapsed ? 'left-full ml-3 bottom-0' : 'left-0 bottom-full mb-2'} w-48 bg-[#18181b] border border-[#27272a] rounded-lg shadow-xl overflow-hidden py-1 animate-in fade-in zoom-in-95 duration-100`}>
-                    <div className="px-3 py-2 border-b border-[#27272a]">
-                      <p className="text-sm font-medium text-zinc-200 truncate">{session.user?.name}</p>
-                      <p className="text-xs text-zinc-500 truncate">{session.user?.email}</p>
-                    </div>
-                    <div className="p-1">
-                      {/* Account Profile button hidden for now
-                      <button
-                        className="w-full text-left px-2 py-1.5 text-sm text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/50 rounded transition-colors flex items-center"
-                      >
-                        <User className="w-4 h-4 mr-2" />
-                        Account Profile
-                      </button>
-                      */}
-                      <button
-                        onClick={() => signOut()}
-                        className="w-full text-left px-2 py-1.5 text-sm text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded transition-colors flex items-center mt-1"
-                      >
-                        <LogOut className="w-4 h-4 mr-2" />
-                        Log out
-                      </button>
-                    </div>
-                  </div>
-                </>
-              )}
+              <AnimatePresence>
+                {isDropdownOpen && (
+                  <>
+                    <div className="fixed inset-0 z-40" onClick={() => setIsDropdownOpen(false)} />
+                    <motion.div
+                      variants={floatingVariants}
+                      initial="hidden"
+                      animate="visible"
+                      exit="exit"
+                      style={{ transformOrigin: isSidebarCollapsed ? 'bottom left' : 'bottom left' }}
+                      className={`absolute z-50 ${isSidebarCollapsed ? 'left-full ml-3 bottom-0' : 'left-0 bottom-full mb-2'} w-48 bg-[#18181b] border border-[#27272a] rounded-lg shadow-xl overflow-hidden py-1`}
+                    >
+                      <div className="px-3 py-2 border-b border-[#27272a]">
+                        <p className="text-sm font-medium text-zinc-200 truncate">{session.user?.name}</p>
+                        <p className="text-xs text-zinc-500 truncate">{session.user?.email}</p>
+                      </div>
+                      <div className="p-1">
+                        <button
+                          onClick={() => signOut()}
+                          className="w-full text-left px-2 py-1.5 text-sm text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded transition-colors flex items-center mt-1"
+                        >
+                          <LogOut className="w-4 h-4 mr-2" />
+                          Log out
+                        </button>
+                      </div>
+                    </motion.div>
+                  </>
+                )}
+              </AnimatePresence>
             </div>
           ) : (
             <button
@@ -198,9 +227,19 @@ export function Sidebar() {
                 <path fill="currentColor" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
                 <path fill="currentColor" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
               </svg>
-              {!isSidebarCollapsed && (
-                <span className="hidden lg:block ml-3 text-sm font-medium">Log in</span>
-              )}
+              <AnimatePresence initial={false}>
+                {!isSidebarCollapsed && (
+                  <motion.span
+                    key="login-label"
+                    initial={{ opacity: 0, x: -4 }}
+                    animate={{ opacity: 1, x: 0, transition: snappySpring }}
+                    exit={{ opacity: 0, x: -4, transition: fastExit }}
+                    className="hidden lg:block ml-3 text-sm font-medium"
+                  >
+                    Log in
+                  </motion.span>
+                )}
+              </AnimatePresence>
             </button>
           )}
 
@@ -217,7 +256,7 @@ export function Sidebar() {
           </button>
           */}
         </div>
-      </aside>
+      </motion.aside>
     </>
   );
 }

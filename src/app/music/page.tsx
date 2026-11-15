@@ -10,6 +10,8 @@ import {
   Activity,
 } from 'lucide-react';
 import { MusicEmbedWidget } from '@/components/Music/MusicEmbedWidget';
+import { motion, AnimatePresence } from 'framer-motion';
+import { snappySpring, fastExit } from '@/lib/motion';
 // import { SpotifyWidget } from '@/components/Music/SpotifyWidget';
 import {
   toggleSound,
@@ -196,10 +198,13 @@ export default function MusicPage() {
     const localVol = activeSoundsState[id] || 0;
 
     return (
-      <div
+      <motion.div
         key={id}
-        className={`p-4 rounded-xl border flex flex-col items-center justify-center transition-all ${isActive
-          ? `${activeBorder} ${activeBg} shadow-lg scale-[1.02]`
+        animate={{ scale: isActive ? 1.02 : 1 }}
+        whileTap={{ scale: 0.96 }}
+        transition={snappySpring}
+        className={`p-4 rounded-xl border flex flex-col items-center justify-center ${isActive
+          ? `${activeBorder} ${activeBg} shadow-lg`
           : 'bg-zinc-900/50 border-zinc-800/80 hover:border-zinc-700 hover:bg-zinc-900'
           }`}
       >
@@ -213,20 +218,28 @@ export default function MusicPage() {
           </span>
         </button>
 
-        {isActive && (
-          <div className="w-full mt-3 pt-3 border-t border-zinc-700/50">
-            <input
-              type="range"
-              min="0"
-              max="1"
-              step="0.01"
-              value={localVol}
-              onChange={(e) => handleSoundVolumeChange(id, parseFloat(e.target.value))}
-              className="w-full h-1 rounded-lg cursor-pointer appearance-none bg-zinc-800 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-2 [&::-webkit-slider-thumb]:h-2 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-zinc-400 hover:[&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:transition-colors"
-            />
-          </div>
-        )}
-      </div>
+        <AnimatePresence>
+          {isActive && (
+            <motion.div
+              key="volume"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto', transition: snappySpring }}
+              exit={{ opacity: 0, height: 0, transition: fastExit }}
+              className="w-full mt-3 pt-3 border-t border-zinc-700/50 overflow-hidden"
+            >
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+                value={localVol}
+                onChange={(e) => handleSoundVolumeChange(id, parseFloat(e.target.value))}
+                className="w-full h-1 rounded-lg cursor-pointer appearance-none bg-zinc-800 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-2 [&::-webkit-slider-thumb]:h-2 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-zinc-400 hover:[&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:transition-colors"
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.div>
     );
   };
 
@@ -252,8 +265,10 @@ export default function MusicPage() {
             {/* Top Soundscape Preset Chips */}
             <div className="flex flex-wrap gap-2">
               {PRESET_SOUNDSCAPES.map((preset) => (
-                <button
+                <motion.button
                   key={preset.label}
+                  whileTap={{ scale: 0.94 }}
+                  transition={snappySpring}
                   onClick={() => handlePreset(preset.sounds)}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${isPresetActive(preset.sounds)
                     ? 'bg-zinc-100 text-zinc-900 border-zinc-100 font-semibold'
@@ -261,7 +276,7 @@ export default function MusicPage() {
                     }`}
                 >
                   {preset.label}
-                </button>
+                </motion.button>
               ))}
             </div>
 

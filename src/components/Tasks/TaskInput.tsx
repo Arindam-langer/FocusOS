@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { TaskPriority, useTaskStore } from '@/store/useTaskStore';
 import { CustomSelect } from '@/components/UI/CustomSelect';
+import { motion } from 'framer-motion';
+import { snappySpring } from '@/lib/motion';
 
 export function TaskInput() {
   const [title, setTitle] = useState('');
@@ -30,14 +32,17 @@ export function TaskInput() {
           placeholder="What needs to be done?"
           className="flex-1 bg-transparent text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-0"
         />
-        <button
+        <motion.button
           type="submit"
           disabled={!title.trim()}
-          className="flex items-center space-x-1 bg-zinc-100 text-zinc-900 px-3 py-1.5 rounded-md hover:bg-white disabled:opacity-40 disabled:hover:bg-zinc-100 text-xs font-medium transition-colors cursor-pointer"
+          whileHover={{ scale: title.trim() ? 1.02 : 1 }}
+          whileTap={{ scale: title.trim() ? 0.94 : 1 }}
+          transition={snappySpring}
+          className="flex items-center space-x-1 bg-zinc-100 text-zinc-900 px-3 py-1.5 rounded-md hover:bg-white disabled:opacity-40 disabled:hover:bg-zinc-100 text-xs font-medium cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" />
           <span>Add Task</span>
-        </button>
+        </motion.button>
       </div>
 
       <div className="flex items-center space-x-3 pt-2 border-t border-zinc-800/60 text-xs">
@@ -48,13 +53,24 @@ export function TaskInput() {
               key={p}
               type="button"
               onClick={() => setPriority(p)}
-              className={`px-2 py-0.5 rounded capitalize font-mono text-[11px] transition-colors cursor-pointer ${
-                priority === p
-                  ? 'bg-zinc-200 text-zinc-900 font-medium'
-                  : 'text-zinc-500 hover:text-zinc-300'
-              }`}
+              className="relative px-2 py-0.5 rounded capitalize font-mono text-[11px] cursor-pointer"
             >
-              {p}
+              {priority === p && (
+                <motion.div
+                  layoutId="task-priority-pill"
+                  className="absolute inset-0 bg-zinc-200 rounded"
+                  transition={snappySpring}
+                />
+              )}
+              <span
+                className={`relative z-10 transition-colors ${
+                  priority === p
+                    ? 'text-zinc-900 font-medium'
+                    : 'text-zinc-500 hover:text-zinc-300'
+                }`}
+              >
+                {p}
+              </span>
             </button>
           ))}
         </div>

@@ -8,6 +8,7 @@ import { useNoteStore } from "@/store/useNoteStore";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { motion, Variants } from "framer-motion";
+import { snappySpring } from "@/lib/motion";
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -16,7 +17,11 @@ const containerVariants: Variants = {
 
 const itemVariants: Variants = {
   hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 300, damping: 24 } }
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { type: 'spring', visualDuration: 0.4, bounce: 0.15 }
+  }
 };
 
 interface Board {
@@ -108,8 +113,9 @@ export default function DashboardPage() {
                         key={board.id} 
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
+                        transition={snappySpring}
                         onClick={() => router.push(`/boards/${board.id}`)}
-                        className="aspect-[2/1] bg-[#18181b] border border-zinc-800 hover:border-zinc-600 rounded-xl transition-all cursor-pointer group flex flex-col justify-end p-5 relative overflow-hidden"
+                        className="aspect-[2/1] bg-[#18181b] border border-zinc-800 hover:border-zinc-600 rounded-xl cursor-pointer group flex flex-col justify-end p-5 relative overflow-hidden"
                       >
                         <div className="relative z-20">
                           <h3 className="text-zinc-100 font-medium group-hover:text-white truncate">{board.title}</h3>
@@ -143,6 +149,7 @@ export default function DashboardPage() {
                         <motion.div 
                           key={note.id}
                           whileHover={{ scale: 1.01, x: 2 }}
+                          transition={snappySpring}
                           onClick={() => {
                             fetchNote(note.id);
                             router.push('/notes');

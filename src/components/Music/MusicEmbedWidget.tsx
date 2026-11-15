@@ -2,6 +2,8 @@
 
 import React, { useState } from "react";
 import { Music, PlayCircle } from "lucide-react";
+import { motion } from "framer-motion";
+import { snappySpring } from "@/lib/motion";
 
 export function MusicEmbedWidget() {
   const [activeTab, setActiveTab] = useState<'spotify' | 'youtube'>('spotify');
@@ -79,85 +81,109 @@ export function MusicEmbedWidget() {
         
         {/* Tabs */}
         <div className="flex bg-zinc-900 border border-zinc-800 rounded-lg p-1">
-          <button
-            onClick={() => setActiveTab('spotify')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
-              activeTab === 'spotify' ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-500 hover:text-zinc-300'
-            }`}
-          >
-            Spotify
-          </button>
-          <button
-            onClick={() => setActiveTab('youtube')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
-              activeTab === 'youtube' ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-500 hover:text-zinc-300'
-            }`}
-          >
-            YouTube
-          </button>
+          {(['spotify', 'youtube'] as const).map((tab) => (
+            <button
+              key={tab}
+              onClick={() => setActiveTab(tab)}
+              className="relative px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer"
+            >
+              {activeTab === tab && (
+                <motion.div
+                  layoutId="music-tab-pill"
+                  className="absolute inset-0 bg-zinc-800 rounded-md"
+                  transition={snappySpring}
+                />
+              )}
+              <span
+                className={`relative z-10 transition-colors ${
+                  activeTab === tab ? 'text-zinc-100 font-semibold' : 'text-zinc-500 hover:text-zinc-300'
+                }`}
+              >
+                {tab === 'spotify' ? 'Spotify' : 'YouTube'}
+              </span>
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Spotify Player */}
-      <div className={activeTab === 'spotify' ? 'block space-y-5' : 'hidden'}>
-        <div style={{ borderRadius: '12px', overflow: 'hidden' }}>
-          <iframe
-            src={`https://open.spotify.com/embed/${spotifyType}/${spotifyId}?utm_source=generator&theme=0`}
-            width="100%"
-            height="352"
-            frameBorder="0"
-            allowFullScreen
-            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-            loading="lazy"
-            style={{ border: 'none' }}
-          ></iframe>
-        </div>
-        <form onSubmit={handleUpdateSpotify} className="flex space-x-2 pt-2 border-t border-zinc-800/60">
-          <input
-            type="text"
-            placeholder="Paste Spotify URL (Playlist, Album, Track)..."
-            value={spotifyUrl}
-            onChange={(e) => setSpotifyUrl(e.target.value)}
-            className="flex-1 bg-zinc-900/80 border border-zinc-800/80 rounded-xl px-4 py-2.5 text-sm text-zinc-200 focus:outline-none focus:border-green-500/50 transition-colors"
-          />
-          <button
-            type="submit"
-            className="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-300 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer"
-          >
-            Load
-          </button>
-        </form>
-      </div>
+      <div className="relative" style={{ minHeight: 440 }}>
+        {/* Spotify Player */}
+        <motion.div
+          animate={{
+            opacity: activeTab === 'spotify' ? 1 : 0,
+            pointerEvents: activeTab === 'spotify' ? 'auto' : 'none',
+          }}
+          transition={{ duration: 0.2 }}
+          style={{ position: activeTab === 'spotify' ? 'relative' : 'absolute', inset: 0 }}
+          className="space-y-5"
+        >
+          <div style={{ borderRadius: '12px', overflow: 'hidden' }}>
+            <iframe
+              src={`https://open.spotify.com/embed/${spotifyType}/${spotifyId}?utm_source=generator&theme=0`}
+              width="100%"
+              height="352"
+              frameBorder="0"
+              allowFullScreen
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              loading="lazy"
+              style={{ border: 'none' }}
+            ></iframe>
+          </div>
+          <form onSubmit={handleUpdateSpotify} className="flex space-x-2 pt-2 border-t border-zinc-800/60">
+            <input
+              type="text"
+              placeholder="Paste Spotify URL (Playlist, Album, Track)..."
+              value={spotifyUrl}
+              onChange={(e) => setSpotifyUrl(e.target.value)}
+              className="flex-1 bg-zinc-900/80 border border-zinc-800/80 rounded-xl px-4 py-2.5 text-sm text-zinc-200 focus:outline-none focus:border-green-500/50 transition-colors"
+            />
+            <button
+              type="submit"
+              className="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-300 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer"
+            >
+              Load
+            </button>
+          </form>
+        </motion.div>
 
-      {/* YouTube Player */}
-      <div className={activeTab === 'youtube' ? 'block space-y-5' : 'hidden'}>
-        <div style={{ borderRadius: '12px', overflow: 'hidden' }}>
-          <iframe 
-            width="100%" 
-            height="352" 
-            src={youtubeType === "playlist" ? `https://www.youtube.com/embed/videoseries?list=${youtubeId}&autoplay=0&mute=0` : `https://www.youtube.com/embed/${youtubeId}?autoplay=0&mute=0`} 
-            title="YouTube video player" 
-            frameBorder="0" 
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-            referrerPolicy="strict-origin-when-cross-origin" 
-            allowFullScreen
-          ></iframe>
-        </div>
-        <form onSubmit={handleUpdateYoutube} className="flex space-x-2 pt-2 border-t border-zinc-800/60">
-          <input
-            type="text"
-            placeholder="Paste YouTube Video URL..."
-            value={youtubeUrl}
-            onChange={(e) => setYoutubeUrl(e.target.value)}
-            className="flex-1 bg-zinc-900/80 border border-zinc-800/80 rounded-xl px-4 py-2.5 text-sm text-zinc-200 focus:outline-none focus:border-red-500/50 transition-colors"
-          />
-          <button
-            type="submit"
-            className="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-300 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer"
-          >
-            Load
-          </button>
-        </form>
+        {/* YouTube Player */}
+        <motion.div
+          animate={{
+            opacity: activeTab === 'youtube' ? 1 : 0,
+            pointerEvents: activeTab === 'youtube' ? 'auto' : 'none',
+          }}
+          transition={{ duration: 0.2 }}
+          style={{ position: activeTab === 'youtube' ? 'relative' : 'absolute', inset: 0 }}
+          className="space-y-5"
+        >
+          <div style={{ borderRadius: '12px', overflow: 'hidden' }}>
+            <iframe 
+              width="100%" 
+              height="352" 
+              src={youtubeType === "playlist" ? `https://www.youtube.com/embed/videoseries?list=${youtubeId}&autoplay=0&mute=0` : `https://www.youtube.com/embed/${youtubeId}?autoplay=0&mute=0`} 
+              title="YouTube video player" 
+              frameBorder="0" 
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+              referrerPolicy="strict-origin-when-cross-origin" 
+              allowFullScreen
+            ></iframe>
+          </div>
+          <form onSubmit={handleUpdateYoutube} className="flex space-x-2 pt-2 border-t border-zinc-800/60">
+            <input
+              type="text"
+              placeholder="Paste YouTube Video URL..."
+              value={youtubeUrl}
+              onChange={(e) => setYoutubeUrl(e.target.value)}
+              className="flex-1 bg-zinc-900/80 border border-zinc-800/80 rounded-xl px-4 py-2.5 text-sm text-zinc-200 focus:outline-none focus:border-red-500/50 transition-colors"
+            />
+            <button
+              type="submit"
+              className="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-300 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer"
+            >
+              Load
+            </button>
+          </form>
+        </motion.div>
       </div>
     </div>
   );

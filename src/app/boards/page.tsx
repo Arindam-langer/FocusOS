@@ -5,6 +5,8 @@ import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { Plus, Trash2, SquareKanban } from 'lucide-react';
 import { ConfirmModal } from '@/components/Core/ConfirmModal';
+import { motion, AnimatePresence } from 'framer-motion';
+import { snappySpring, listItemVariants } from '@/lib/motion';
 
 interface Board {
   id: string;
@@ -149,29 +151,39 @@ export default function BoardsPage() {
 
         {!isLoading && boards.length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {boards.map((board) => (
-              <div
-                key={board.id}
-                onClick={() => router.push(`/boards/${board.id}`)}
-                className="group relative h-36 rounded-xl bg-[#18181b] border border-zinc-800 hover:border-zinc-700 p-5 flex flex-col justify-between cursor-pointer transition-all hover:bg-zinc-800/50"
-              >
-                <h3 className="text-sm font-semibold text-zinc-200 group-hover:text-zinc-100 truncate">
-                  {board.title}
-                </h3>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-zinc-500">
-                    {formatDate(board.updated_at)}
-                  </span>
-                  <button
-                    onClick={(e) => deleteBoard(board.id, e)}
-                    className="opacity-0 group-hover:opacity-100 p-1.5 rounded-md text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-all cursor-pointer"
-                    title="Delete mind dump"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            ))}
+            <AnimatePresence>
+              {boards.map((board) => (
+                <motion.div
+                  key={board.id}
+                  layout
+                  variants={listItemVariants}
+                  initial="hidden"
+                  animate="visible"
+                  exit="exit"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.97 }}
+                  transition={snappySpring}
+                  onClick={() => router.push(`/boards/${board.id}`)}
+                  className="group relative h-36 rounded-xl bg-[#18181b] border border-zinc-800 hover:border-zinc-700 p-5 flex flex-col justify-between cursor-pointer"
+                >
+                  <h3 className="text-sm font-semibold text-zinc-200 group-hover:text-zinc-100 truncate">
+                    {board.title}
+                  </h3>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-zinc-500">
+                      {formatDate(board.updated_at)}
+                    </span>
+                    <button
+                      onClick={(e) => deleteBoard(board.id, e)}
+                      className="opacity-0 group-hover:opacity-100 p-1.5 rounded-md text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                      title="Delete mind dump"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </motion.div>
+              ))}
+            </AnimatePresence>
           </div>
         )}
       </div>
